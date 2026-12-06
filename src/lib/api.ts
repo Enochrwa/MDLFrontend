@@ -17,7 +17,8 @@ if (typeof window !== "undefined") {
 }
 const TIMEOUT_MS = 15_000;
 
-export const PRIVACY_NOTICE_VERSION = "2026-11";
+/** Bumped when the notice gains a new kind of data (2026-12: pilot invitations and feedback messages). */
+export const PRIVACY_NOTICE_VERSION = "2026-12";
 
 export type FieldProblem = { path: string; message: string };
 
@@ -27,15 +28,30 @@ export type ApiFailure =
   | { ok: false; reason: "invalid_credentials" | "account_not_active" }
   | { ok: false; reason: "network" | "unavailable" }
   /** Any other refusal the caller may want to react to (409 conflict, 404, 422, 503 …). `code` is the API's error code. */
-  | { ok: false; reason: "rejected"; status: number; code: string; problems: FieldProblem[] };
+  | {
+      ok: false;
+      reason: "rejected";
+      status: number;
+      code: string;
+      problems: FieldProblem[];
+      /** The API's own sentence, kept only for the codes in `SPEAKING_CODES` (it is written to be shown). */
+      message?: string;
+    };
 
 export type ApiResult<T> = { ok: true; data: T } | ApiFailure;
 
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 interface ErrorEnvelope {
-  error?: { code?: string; details?: unknown };
+  error?: { code?: string; message?: string; details?: unknown };
 }
+
+/**
+ * Errors whose message is written for the person looking at the screen and holds nothing private: what is wrong
+ * with a pasted video link, or with uploading a file, and what to do about it. Everything else gets our own wording.
+ */
+const SPEAKING_CODES =
+  /^(NOT_YOUTUBE|YOUTUBE_[A-Z_]+|UPLOADS?_[A-Z_]+|FILE_TOO_LARGE|STORAGE_UNAVAILABLE)$/;
 
 function problemsOf(details: unknown): FieldProblem[] {
   if (!Array.isArray(details)) return [];
@@ -48,6 +64,15 @@ function problemsOf(details: unknown): FieldProblem[] {
 
 export function failureFor(status: number, body: ErrorEnvelope): ApiFailure {
   const code = body.error?.code;
+  const message = body.error?.message;
+  if (
+    status >= 400 &&
+    code !== undefined &&
+    message !== undefined &&
+    message !== "" &&
+    SPEAKING_CODES.test(code)
+  )
+    return { ok: false, reason: "rejected", status, code, problems: [], message };
   if (status === 400 && code === "INVALID_TOKEN") return { ok: false, reason: "invalid_token" };
   if (status === 400 && (code === "INVALID_CODE" || code === "CODE_ALREADY_USED"))
     return { ok: false, reason: "rejected", status, code, problems: [] };
@@ -73,6 +98,9 @@ export function failureFor(status: number, body: ErrorEnvelope): ApiFailure {
       code,
       problems: [],
     };
+  // Sign-up during the pilot: the page needs the code to say what to do next (invitation or waiting list).
+  if (status === 403 && (code === "INVITE_REQUIRED" || code === "COHORT_FULL"))
+    return { ok: false, reason: "rejected", status, code, problems: [] };
   if (status === 403) return { ok: false, reason: "forbidden" };
   if (status === 429) return { ok: false, reason: "rate_limited" };
   if (status >= 400 && status < 500 && typeof code === "string")
@@ -212,6 +240,8 @@ export interface RegisterInput {
   organization?: string;
   city?: string;
   referralCode?: string;
+  /** Single-use pilot invitation. Only needed while sign-up is by invitation. */
+  inviteCode?: string;
   /** Accepting the Terms of Service and the Privacy Notice. */
   consent: true;
   privacyNoticeVersion: string;
