@@ -1,6 +1,7 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
+import { robotsTagFor } from "./lib/canonical-host";
 import { createNonce, securityHeaders } from "./lib/security-headers";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
@@ -20,7 +21,9 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
 
 const API_ORIGIN = (import.meta.env["VITE_API_BASE_URL"] as string | undefined) || undefined;
 
-const headersMiddleware = createMiddleware().server(async ({ next }) => {
+const SITE_URL = import.meta.env["VITE_SITE_URL"] as string | undefined;
+
+const headersMiddleware = createMiddleware().server(async ({ next, request }) => {
   // Made before rendering so the router can stamp it on the scripts it writes (see router.tsx).
   const nonce = createNonce();
   const result = await next({ context: { nonce } });
@@ -29,6 +32,9 @@ const headersMiddleware = createMiddleware().server(async ({ next }) => {
     for (const [name, value] of Object.entries(securityHeaders(API_ORIGIN, undefined, nonce))) {
       if (!result.response.headers.has(name)) result.response.headers.set(name, value);
     }
+    // Copies of the site on other addresses are kept out of search results (docs/25, Sprint 11).
+    const robots = robotsTagFor(request.url, SITE_URL);
+    if (robots !== undefined) result.response.headers.set("x-robots-tag", robots);
   } catch {
     // Immutable response (for example a passed-through redirect): leave it as it is.
   }

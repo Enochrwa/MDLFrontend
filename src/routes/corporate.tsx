@@ -1,3 +1,4 @@
+import { canonicalLinks } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { PageHero, SectionTitle } from "@/components/site/Layout";
@@ -7,6 +8,7 @@ import { StatusBadge } from "@/components/site/StatusBadge";
 import { corporateOffers, courseCategories } from "@/lib/content";
 export const Route = createFileRoute("/corporate")({
   head: () => ({
+    links: canonicalLinks("/corporate"),
     meta: [
       { title: "Corporate & Institutional Training | Minds Digital Legacy" },
       {

@@ -1,3 +1,4 @@
+import { canonicalLinks } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, CircleAlert, WifiOff } from "lucide-react";
@@ -9,6 +10,7 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/status")({
   head: () => ({
+    links: canonicalLinks("/status"),
     meta: [
       { title: "Service status | Minds Digital Legacy" },
       {

@@ -1,3 +1,4 @@
+import { canonicalLinks } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHero } from "@/components/site/Layout";
 import { useLocale } from "@/lib/locale-context";
@@ -27,6 +28,7 @@ function KinyarwandaSummary() {
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
+    links: canonicalLinks("/privacy"),
     meta: [
       { title: "Privacy Notice | Minds Digital Legacy" },
       {

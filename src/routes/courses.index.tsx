@@ -1,3 +1,4 @@
+import { canonicalLinks } from "@/lib/seo";
 import { useLocale } from "@/lib/locale-context";
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
@@ -9,9 +10,24 @@ import { LEVEL_LABEL, academyApi, suggestStart } from "@/lib/academy";
 import { useSession } from "@/lib/session";
 import type { Level } from "@/lib/academy";
 import { failureText } from "@/components/auth/helpers";
+import { loadPublic } from "@/lib/public-api";
+
+type Catalogue = Extract<Awaited<ReturnType<typeof academyApi.catalogue>>, { ok: true }>["data"];
 
 export const Route = createFileRoute("/courses/")({
+  loader: async ({ context }) => ({
+    catalogue:
+      typeof window === "undefined"
+        ? await loadPublic(
+            context.queryClient,
+            ["catalogue", "", ""],
+            "/courses",
+            (body) => body as Catalogue,
+          )
+        : undefined,
+  }),
   head: () => ({
+    links: canonicalLinks("/courses"),
     meta: [
       { title: "Courses | Minds Digital Legacy" },
       {
@@ -27,8 +43,13 @@ function CataloguePage() {
   const { t } = useLocale();
   const [category, setCategory] = useState<string>("");
   const [level, setLevel] = useState<Level | "">("");
+  const { catalogue } = Route.useLoaderData();
+  const initial = category === "" && level === "" && catalogue?.state === "ok" ? catalogue : null;
   const query = useQuery({
     queryKey: ["catalogue", category, level],
+    enabled: typeof window !== "undefined",
+    staleTime: 60_000,
+    ...(initial ? { initialData: initial.data, initialDataUpdatedAt: initial.updatedAt } : {}),
     queryFn: async () => {
       const r = await academyApi.catalogue({
         ...(category ? { category } : {}),
@@ -131,9 +152,16 @@ function CataloguePage() {
         ) : null}
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {query.data?.courses.map((c) => (
-            <CourseCardView key={c.slug} course={c} />
+            <CourseCardView key={c.slug} course={c} headingLevel={2} />
           ))}
         </div>
+        <p className="mt-10 text-sm text-muted-foreground">
+          New to this? Read a short{" "}
+          <Link to="/guides" className="font-medium text-primary underline">
+            beginner guide
+          </Link>{" "}
+          first.
+        </p>
       </section>
     </>
   );

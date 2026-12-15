@@ -149,3 +149,35 @@ describe("build-time environment check", () => {
     ).toContain("VITE_LEGACY_HOSTS");
   });
 });
+
+describe("sitemap API origin", () => {
+  const base = {
+    API_PROXY_TARGET: "https://api.example.onrender.com",
+    VITE_SITE_URL: "https://mdl.example",
+  };
+
+  it("accepts a plain https address and an unset value", () => {
+    expect(
+      checkEnv({ ...base, VITE_SITEMAP_API_ORIGIN: "https://api.example.onrender.com" }).errors,
+    ).toEqual([]);
+    expect(checkEnv(base).errors).toEqual([]);
+  });
+
+  it("refuses an address with a path or no https", () => {
+    expect(
+      checkEnv({ ...base, VITE_SITEMAP_API_ORIGIN: "https://api.example.com/api" }).errors,
+    ).toHaveLength(1);
+    expect(
+      checkEnv({ ...base, VITE_SITEMAP_API_ORIGIN: "http://api.example.com" }).errors,
+    ).toHaveLength(1);
+  });
+});
+
+describe("VITE_INDEXNOW_KEY", () => {
+  it("accepts a plain key or none, and refuses anything else", () => {
+    expect(checkEnv({ VITE_INDEXNOW_KEY: "test-".repeat(4) }).errors).toEqual([]);
+    expect(checkEnv({}).errors).toEqual([]);
+    expect(checkEnv({ VITE_INDEXNOW_KEY: "short" }).errors).toHaveLength(1);
+    expect(checkEnv({ VITE_INDEXNOW_KEY: "has a space in it" }).errors).toHaveLength(1);
+  });
+});

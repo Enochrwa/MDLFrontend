@@ -1,5 +1,6 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { Breadcrumbs } from "@/components/site/Breadcrumbs";
+import { trailFor } from "@/lib/breadcrumbs";
 import { PageHero } from "@/components/site/Layout";
 import { ApplyForm } from "@/components/internships/ApplyForm";
 import { PostingCard } from "@/components/internships/PostingCard";
@@ -7,6 +8,7 @@ import { SaveButton } from "@/components/internships/SaveButton";
 import {
   COMPENSATION_LABEL,
   DEPARTMENT_LABEL,
+  KEYS,
   MODE_LABEL,
   dateText,
   deadlinePassed,
@@ -15,27 +17,91 @@ import {
   usePosting,
   workload,
 } from "@/lib/internships";
+import type { PostingDetail } from "@/lib/internships";
+import { TRADING_NAME } from "@/lib/legal";
+import { answerTryLater, loadPublic } from "@/lib/public-api";
+import {
+  NOINDEX_FOLLOW,
+  NOT_FOUND_META,
+  breadcrumbJsonLd,
+  canonicalLinks,
+  jobPostingJsonLd,
+  jsonLd,
+  previewMeta,
+} from "@/lib/seo";
 import { useSession } from "@/lib/session";
 
+const ANCESTORS = [
+  { name: "Home", to: "/" },
+  { name: "Internships", to: "/internships" },
+] as const;
+
 export const Route = createFileRoute("/internships/$slug")({
-  head: () => ({
-    meta: [
-      { title: "Internship | Minds Digital Legacy" },
-      {
-        name: "description",
-        content: "Details of a supervised internship at Minds Digital Legacy.",
-      },
-    ],
-  }),
+  loader: async ({ params, context }) => {
+    // The public view only. Match, saved and applied belong to a person and are fetched in the browser.
+    const posting = await loadPublic(
+      context.queryClient,
+      [...KEYS.posting(params.slug), "anonymous"],
+      `/internships/${encodeURIComponent(params.slug)}`,
+      (body) => body as PostingDetail,
+    );
+    if (posting.state === "missing") throw notFound();
+    if (posting.state === "unavailable") answerTryLater();
+    return { posting };
+  },
+  head: ({ params, loaderData }) => {
+    // No loader data means the loader said "not found".
+    if (loaderData === undefined) return { meta: NOT_FOUND_META };
+    const p = loaderData.posting.state === "ok" ? loaderData.posting.data.posting : undefined;
+    const path = `/internships/${params.slug}`;
+    const title = p ? `${p.title} | Internship | MDL` : "Internship | Minds Digital Legacy";
+    const description = p?.summary ?? "Details of a supervised internship at Minds Digital Legacy.";
+    const open = p !== undefined && !p.closed && !opensLater(p) && !deadlinePassed(p);
+    // Only an open posting is listed, so only an open posting gets structured data.
+    const blocks = open
+      ? [
+          jobPostingJsonLd(p, TRADING_NAME),
+          breadcrumbJsonLd(trailFor(ANCESTORS, { name: p.title, path })),
+        ]
+      : [];
+    return {
+      links: canonicalLinks(path),
+      meta: [
+        { title },
+        { name: "description", content: description },
+        ...previewMeta({ title, description, card: "default", path }),
+        // A closed or not yet open posting is worth following, not listing.
+        ...(p !== undefined && !open ? [NOINDEX_FOLLOW] : []),
+      ],
+      scripts: blocks.flatMap((block) => (block ? [jsonLd(block)] : [])),
+    };
+  },
   component: PostingPage,
+  notFoundComponent: PostingNotAvailable,
 });
+
+function PostingNotAvailable() {
+  return (
+    <div className="container-mdl py-20 text-center">
+      <h1 className="text-2xl font-bold text-primary">This internship is not available</h1>
+      <p className="mt-2 text-muted-foreground">
+        It may have closed or the link may be wrong. See what is open now.
+      </p>
+      <Link to="/internships" className="mt-4 inline-block font-medium text-primary underline">
+        All internships
+      </Link>
+    </div>
+  );
+}
 
 function PostingPage() {
   const { slug } = Route.useParams();
+  const { posting: loaded } = Route.useLoaderData();
   const session = useSession();
   const query = usePosting(
     slug,
     session.status === "authenticated" ? session.user.email : "anonymous",
+    loaded.state === "ok" && loaded.data.posting.slug === slug ? loaded : undefined,
   );
 
   if (query.isPending) {
@@ -47,35 +113,37 @@ function PostingPage() {
       </div>
     );
   }
-  if (query.isError || query.data === undefined) {
+  if (query.data === undefined) {
+    if (query.error?.message === "rejected:404") return <PostingNotAvailable />;
     return (
       <div className="container-mdl py-20 text-center">
-        <h1 className="text-2xl font-bold text-primary">This internship is not available</h1>
-        <p className="mt-2 text-muted-foreground">
-          It may have closed or the link may be wrong. See what is open now.
+        <p role="alert" className="text-muted-foreground">
+          We could not load this internship right now. Please try again in a moment.
         </p>
-        <Link to="/internships" className="mt-4 inline-block font-medium text-primary underline">
-          All internships
-        </Link>
+        <button
+          type="button"
+          className="mt-4 font-medium text-primary underline"
+          onClick={() => void query.refetch()}
+        >
+          Try again
+        </button>
       </div>
     );
   }
 
   const { posting: p, similar, applied } = query.data;
+  const over = p.closed === true || deadlinePassed(p);
   return (
     <>
       <PageHero eyebrow={DEPARTMENT_LABEL[p.department]} title={p.title} text={p.summary} />
+      <Breadcrumbs ancestors={ANCESTORS} current={p.title} />
       <div className="container-mdl grid gap-10 py-12 lg:grid-cols-[1fr_28rem]">
         <article>
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <Link
-              to="/internships"
-              className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden /> All internships
-            </Link>
-            <SaveButton key={p.slug} slug={p.slug} title={p.title} saved={p.saved} />
-          </div>
+          {p.closed ? null : (
+            <div className="mb-6 flex justify-end">
+              <SaveButton key={p.slug} slug={p.slug} title={p.title} saved={p.saved} />
+            </div>
+          )}
 
           <dl className="grid gap-4 rounded-xl border border-border bg-muted p-5 text-sm sm:grid-cols-2">
             <div>
@@ -179,16 +247,19 @@ function PostingPage() {
           <p className="mt-8 rounded-md border border-border bg-muted p-4 text-sm">{p.notice}</p>
         </article>
         <aside>
-          {opensLater(p) || deadlinePassed(p) ? (
+          {over || opensLater(p) ? (
             <div className="rounded-xl border border-border bg-card p-6 shadow-card">
               <h2 className="text-xl font-bold text-primary">
-                {deadlinePassed(p) ? "Applications have closed" : "Applications open soon"}
+                {over ? "Applications have closed" : "Applications open soon"}
               </h2>
               <p className="mt-2 text-sm text-muted-foreground">
-                {deadlinePassed(p)
+                {over
                   ? "This internship is no longer accepting applications."
                   : `You can apply from ${dateText(p.opensAt)}. Come back then.`}
               </p>
+              <Link to="/internships" className="mt-3 inline-block text-sm font-medium underline">
+                See open internships
+              </Link>
             </div>
           ) : (
             <ApplyForm key={p.slug} posting={p} applied={applied} />
@@ -198,7 +269,7 @@ function PostingPage() {
       {similar.length > 0 && (
         <section className="container-mdl pb-16" aria-labelledby="similar-heading">
           <h2 id="similar-heading" className="text-2xl font-bold text-primary">
-            Similar internships
+            {over ? "Similar internships that are open" : "Similar internships"}
           </h2>
           <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {similar.map((s) => (

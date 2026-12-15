@@ -123,6 +123,21 @@ export interface EnrolmentView {
   continueLesson?: { slug: string; title: string };
 }
 
+/**
+ * Other published courses to link from a course page: the same topic first, then the rest in catalogue order, at
+ * most three. Nothing is invented: it is only what the public catalogue lists today.
+ */
+export function relatedCourses(
+  all: readonly CourseCard[],
+  current: { slug: string; category: { slug: string } },
+  limit = 3,
+): CourseCard[] {
+  const others = all.filter((c) => c.slug !== current.slug);
+  const sameTopic = others.filter((c) => c.category.slug === current.category.slug);
+  const rest = others.filter((c) => c.category.slug !== current.category.slug);
+  return [...sameTopic, ...rest].slice(0, limit);
+}
+
 export const academyApi = {
   catalogue: (query: { category?: string; level?: Level } = {}) => {
     const params = new URLSearchParams();

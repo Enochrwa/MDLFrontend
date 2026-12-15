@@ -20,18 +20,21 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CorporateRouteImport } from './routes/corporate'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as GuardianConsentRouteImport } from './routes/guardian-consent'
+import { Route as ImpactRouteImport } from './routes/impact'
+import { Route as IndexnowKeyDottxtRouteImport } from './routes/indexnow-key[.]txt'
 import { Route as InviteRouteImport } from './routes/invite'
 import { Route as LearningRouteImport } from './routes/learning'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as OrganisationRouteImport } from './routes/organisation'
 import { Route as PartnersRouteImport } from './routes/partners'
-import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResendVerificationRouteImport } from './routes/resend-verification'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SectorsRouteImport } from './routes/sectors'
 import { Route as ServicesRouteImport } from './routes/services'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StatusRouteImport } from './routes/status'
 import { Route as SupervisorRouteImport } from './routes/supervisor'
 import { Route as SupportRouteImport } from './routes/support'
@@ -57,10 +60,14 @@ import { Route as AdminUnlockCodesRouteImport } from './routes/admin.unlock-code
 import { Route as AuthCompleteRouteImport } from './routes/auth.complete'
 import { Route as CertificateIdRouteImport } from './routes/certificate.$id'
 import { Route as CoursesIndexRouteImport } from './routes/courses.index'
+import { Route as GuidesIndexRouteImport } from './routes/guides.index'
+import { Route as GuidesSlugRouteImport } from './routes/guides.$slug'
 import { Route as InternshipsIndexRouteImport } from './routes/internships.index'
 import { Route as InternshipsSlugRouteImport } from './routes/internships.$slug'
 import { Route as MembersIndexRouteImport } from './routes/members.index'
 import { Route as MembersUsernameRouteImport } from './routes/members.$username'
+import { Route as PortfolioIndexRouteImport } from './routes/portfolio.index'
+import { Route as PortfolioSlugRouteImport } from './routes/portfolio.$slug'
 import { Route as RCodeRouteImport } from './routes/r.$code'
 import { Route as ReviewTokenRouteImport } from './routes/review.$token'
 import { Route as AdminCoursesIndexRouteImport } from './routes/admin.courses.index'
@@ -133,6 +140,16 @@ const GuardianConsentRoute = GuardianConsentRouteImport.update({
   path: '/guardian-consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ImpactRoute = ImpactRouteImport.update({
+  id: '/impact',
+  path: '/impact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndexnowKeyDottxtRoute = IndexnowKeyDottxtRouteImport.update({
+  id: '/indexnow-key.txt',
+  path: '/indexnow-key.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InviteRoute = InviteRouteImport.update({
   id: '/invite',
   path: '/invite',
@@ -158,11 +175,6 @@ const PartnersRoute = PartnersRouteImport.update({
   path: '/partners',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PortfolioRoute = PortfolioRouteImport.update({
-  id: '/portfolio',
-  path: '/portfolio',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -183,6 +195,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SectorsRoute = SectorsRouteImport.update({
   id: '/sectors',
   path: '/sectors',
@@ -191,6 +208,11 @@ const SectorsRoute = SectorsRouteImport.update({
 const ServicesRoute = ServicesRouteImport.update({
   id: '/services',
   path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StatusRoute = StatusRouteImport.update({
@@ -318,6 +340,16 @@ const CoursesIndexRoute = CoursesIndexRouteImport.update({
   path: '/courses/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuidesIndexRoute = GuidesIndexRouteImport.update({
+  id: '/guides/',
+  path: '/guides/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesSlugRoute = GuidesSlugRouteImport.update({
+  id: '/guides/$slug',
+  path: '/guides/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InternshipsIndexRoute = InternshipsIndexRouteImport.update({
   id: '/internships/',
   path: '/internships/',
@@ -336,6 +368,16 @@ const MembersIndexRoute = MembersIndexRouteImport.update({
 const MembersUsernameRoute = MembersUsernameRouteImport.update({
   id: '/members/$username',
   path: '/members/$username',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortfolioIndexRoute = PortfolioIndexRouteImport.update({
+  id: '/portfolio/',
+  path: '/portfolio/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortfolioSlugRoute = PortfolioSlugRouteImport.update({
+  id: '/portfolio/$slug',
+  path: '/portfolio/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RCodeRoute = RCodeRouteImport.update({
@@ -434,18 +476,21 @@ export interface FileRoutesByFullPath {
   '/corporate': typeof CorporateRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/guardian-consent': typeof GuardianConsentRoute
+  '/impact': typeof ImpactRoute
+  '/indexnow-key.txt': typeof IndexnowKeyDottxtRoute
   '/invite': typeof InviteRoute
   '/learning': typeof LearningRoute
   '/login': typeof LoginRoute
   '/organisation': typeof OrganisationRouteWithChildren
   '/partners': typeof PartnersRoute
-  '/portfolio': typeof PortfolioRoute
   '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/resend-verification': typeof ResendVerificationRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sectors': typeof SectorsRoute
   '/services': typeof ServicesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
   '/supervisor': typeof SupervisorRoute
   '/support': typeof SupportRoute
@@ -469,14 +514,18 @@ export interface FileRoutesByFullPath {
   '/admin/unlock-codes': typeof AdminUnlockCodesRoute
   '/auth/complete': typeof AuthCompleteRoute
   '/certificate/$id': typeof CertificateIdRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/internships/$slug': typeof InternshipsSlugRoute
   '/members/$username': typeof MembersUsernameRoute
+  '/portfolio/$slug': typeof PortfolioSlugRoute
   '/r/$code': typeof RCodeRoute
   '/review/$token': typeof ReviewTokenRoute
   '/admin/': typeof AdminIndexRoute
   '/courses/': typeof CoursesIndexRoute
+  '/guides/': typeof GuidesIndexRoute
   '/internships/': typeof InternshipsIndexRoute
   '/members/': typeof MembersIndexRoute
+  '/portfolio/': typeof PortfolioIndexRoute
   '/admin/courses/$id': typeof AdminCoursesIdRoute
   '/admin/internships/applications': typeof AdminInternshipsApplicationsRoute
   '/admin/internships/placements': typeof AdminInternshipsPlacementsRoute
@@ -503,18 +552,21 @@ export interface FileRoutesByTo {
   '/corporate': typeof CorporateRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/guardian-consent': typeof GuardianConsentRoute
+  '/impact': typeof ImpactRoute
+  '/indexnow-key.txt': typeof IndexnowKeyDottxtRoute
   '/invite': typeof InviteRoute
   '/learning': typeof LearningRoute
   '/login': typeof LoginRoute
   '/organisation': typeof OrganisationRouteWithChildren
   '/partners': typeof PartnersRoute
-  '/portfolio': typeof PortfolioRoute
   '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/resend-verification': typeof ResendVerificationRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sectors': typeof SectorsRoute
   '/services': typeof ServicesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
   '/supervisor': typeof SupervisorRoute
   '/support': typeof SupportRoute
@@ -538,14 +590,18 @@ export interface FileRoutesByTo {
   '/admin/unlock-codes': typeof AdminUnlockCodesRoute
   '/auth/complete': typeof AuthCompleteRoute
   '/certificate/$id': typeof CertificateIdRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/internships/$slug': typeof InternshipsSlugRoute
   '/members/$username': typeof MembersUsernameRoute
+  '/portfolio/$slug': typeof PortfolioSlugRoute
   '/r/$code': typeof RCodeRoute
   '/review/$token': typeof ReviewTokenRoute
   '/admin': typeof AdminIndexRoute
   '/courses': typeof CoursesIndexRoute
+  '/guides': typeof GuidesIndexRoute
   '/internships': typeof InternshipsIndexRoute
   '/members': typeof MembersIndexRoute
+  '/portfolio': typeof PortfolioIndexRoute
   '/admin/courses/$id': typeof AdminCoursesIdRoute
   '/admin/internships/applications': typeof AdminInternshipsApplicationsRoute
   '/admin/internships/placements': typeof AdminInternshipsPlacementsRoute
@@ -574,18 +630,21 @@ export interface FileRoutesById {
   '/corporate': typeof CorporateRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/guardian-consent': typeof GuardianConsentRoute
+  '/impact': typeof ImpactRoute
+  '/indexnow-key.txt': typeof IndexnowKeyDottxtRoute
   '/invite': typeof InviteRoute
   '/learning': typeof LearningRoute
   '/login': typeof LoginRoute
   '/organisation': typeof OrganisationRouteWithChildren
   '/partners': typeof PartnersRoute
-  '/portfolio': typeof PortfolioRoute
   '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/resend-verification': typeof ResendVerificationRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sectors': typeof SectorsRoute
   '/services': typeof ServicesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
   '/supervisor': typeof SupervisorRoute
   '/support': typeof SupportRoute
@@ -609,14 +668,18 @@ export interface FileRoutesById {
   '/admin/unlock-codes': typeof AdminUnlockCodesRoute
   '/auth/complete': typeof AuthCompleteRoute
   '/certificate/$id': typeof CertificateIdRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/internships/$slug': typeof InternshipsSlugRoute
   '/members/$username': typeof MembersUsernameRoute
+  '/portfolio/$slug': typeof PortfolioSlugRoute
   '/r/$code': typeof RCodeRoute
   '/review/$token': typeof ReviewTokenRoute
   '/admin/': typeof AdminIndexRoute
   '/courses/': typeof CoursesIndexRoute
+  '/guides/': typeof GuidesIndexRoute
   '/internships/': typeof InternshipsIndexRoute
   '/members/': typeof MembersIndexRoute
+  '/portfolio/': typeof PortfolioIndexRoute
   '/admin/courses/$id': typeof AdminCoursesIdRoute
   '/admin/internships/applications': typeof AdminInternshipsApplicationsRoute
   '/admin/internships/placements': typeof AdminInternshipsPlacementsRoute
@@ -646,18 +709,21 @@ export interface FileRouteTypes {
     | '/corporate'
     | '/forgot-password'
     | '/guardian-consent'
+    | '/impact'
+    | '/indexnow-key.txt'
     | '/invite'
     | '/learning'
     | '/login'
     | '/organisation'
     | '/partners'
-    | '/portfolio'
     | '/privacy'
     | '/register'
     | '/resend-verification'
     | '/reset-password'
+    | '/robots.txt'
     | '/sectors'
     | '/services'
+    | '/sitemap.xml'
     | '/status'
     | '/supervisor'
     | '/support'
@@ -681,14 +747,18 @@ export interface FileRouteTypes {
     | '/admin/unlock-codes'
     | '/auth/complete'
     | '/certificate/$id'
+    | '/guides/$slug'
     | '/internships/$slug'
     | '/members/$username'
+    | '/portfolio/$slug'
     | '/r/$code'
     | '/review/$token'
     | '/admin/'
     | '/courses/'
+    | '/guides/'
     | '/internships/'
     | '/members/'
+    | '/portfolio/'
     | '/admin/courses/$id'
     | '/admin/internships/applications'
     | '/admin/internships/placements'
@@ -715,18 +785,21 @@ export interface FileRouteTypes {
     | '/corporate'
     | '/forgot-password'
     | '/guardian-consent'
+    | '/impact'
+    | '/indexnow-key.txt'
     | '/invite'
     | '/learning'
     | '/login'
     | '/organisation'
     | '/partners'
-    | '/portfolio'
     | '/privacy'
     | '/register'
     | '/resend-verification'
     | '/reset-password'
+    | '/robots.txt'
     | '/sectors'
     | '/services'
+    | '/sitemap.xml'
     | '/status'
     | '/supervisor'
     | '/support'
@@ -750,14 +823,18 @@ export interface FileRouteTypes {
     | '/admin/unlock-codes'
     | '/auth/complete'
     | '/certificate/$id'
+    | '/guides/$slug'
     | '/internships/$slug'
     | '/members/$username'
+    | '/portfolio/$slug'
     | '/r/$code'
     | '/review/$token'
     | '/admin'
     | '/courses'
+    | '/guides'
     | '/internships'
     | '/members'
+    | '/portfolio'
     | '/admin/courses/$id'
     | '/admin/internships/applications'
     | '/admin/internships/placements'
@@ -785,18 +862,21 @@ export interface FileRouteTypes {
     | '/corporate'
     | '/forgot-password'
     | '/guardian-consent'
+    | '/impact'
+    | '/indexnow-key.txt'
     | '/invite'
     | '/learning'
     | '/login'
     | '/organisation'
     | '/partners'
-    | '/portfolio'
     | '/privacy'
     | '/register'
     | '/resend-verification'
     | '/reset-password'
+    | '/robots.txt'
     | '/sectors'
     | '/services'
+    | '/sitemap.xml'
     | '/status'
     | '/supervisor'
     | '/support'
@@ -820,14 +900,18 @@ export interface FileRouteTypes {
     | '/admin/unlock-codes'
     | '/auth/complete'
     | '/certificate/$id'
+    | '/guides/$slug'
     | '/internships/$slug'
     | '/members/$username'
+    | '/portfolio/$slug'
     | '/r/$code'
     | '/review/$token'
     | '/admin/'
     | '/courses/'
+    | '/guides/'
     | '/internships/'
     | '/members/'
+    | '/portfolio/'
     | '/admin/courses/$id'
     | '/admin/internships/applications'
     | '/admin/internships/placements'
@@ -856,18 +940,21 @@ export interface RootRouteChildren {
   CorporateRoute: typeof CorporateRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   GuardianConsentRoute: typeof GuardianConsentRoute
+  ImpactRoute: typeof ImpactRoute
+  IndexnowKeyDottxtRoute: typeof IndexnowKeyDottxtRoute
   InviteRoute: typeof InviteRoute
   LearningRoute: typeof LearningRoute
   LoginRoute: typeof LoginRoute
   OrganisationRoute: typeof OrganisationRouteWithChildren
   PartnersRoute: typeof PartnersRoute
-  PortfolioRoute: typeof PortfolioRoute
   PrivacyRoute: typeof PrivacyRoute
   RegisterRoute: typeof RegisterRoute
   ResendVerificationRoute: typeof ResendVerificationRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   SectorsRoute: typeof SectorsRoute
   ServicesRoute: typeof ServicesRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StatusRoute: typeof StatusRoute
   SupervisorRoute: typeof SupervisorRoute
   SupportRoute: typeof SupportRoute
@@ -877,13 +964,17 @@ export interface RootRouteChildren {
   AccountOrganisationsRoute: typeof AccountOrganisationsRoute
   AuthCompleteRoute: typeof AuthCompleteRoute
   CertificateIdRoute: typeof CertificateIdRoute
+  GuidesSlugRoute: typeof GuidesSlugRoute
   InternshipsSlugRoute: typeof InternshipsSlugRoute
   MembersUsernameRoute: typeof MembersUsernameRoute
+  PortfolioSlugRoute: typeof PortfolioSlugRoute
   RCodeRoute: typeof RCodeRoute
   ReviewTokenRoute: typeof ReviewTokenRoute
   CoursesIndexRoute: typeof CoursesIndexRoute
+  GuidesIndexRoute: typeof GuidesIndexRoute
   InternshipsIndexRoute: typeof InternshipsIndexRoute
   MembersIndexRoute: typeof MembersIndexRoute
+  PortfolioIndexRoute: typeof PortfolioIndexRoute
   CoursesSlugIndexRoute: typeof CoursesSlugIndexRoute
   CoursesSlugLearnLessonSlugRoute: typeof CoursesSlugLearnLessonSlugRoute
 }
@@ -967,6 +1058,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuardianConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/impact': {
+      id: '/impact'
+      path: '/impact'
+      fullPath: '/impact'
+      preLoaderRoute: typeof ImpactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/indexnow-key.txt': {
+      id: '/indexnow-key.txt'
+      path: '/indexnow-key.txt'
+      fullPath: '/indexnow-key.txt'
+      preLoaderRoute: typeof IndexnowKeyDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/invite': {
       id: '/invite'
       path: '/invite'
@@ -1002,13 +1107,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PartnersRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/portfolio': {
-      id: '/portfolio'
-      path: '/portfolio'
-      fullPath: '/portfolio'
-      preLoaderRoute: typeof PortfolioRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -1037,6 +1135,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sectors': {
       id: '/sectors'
       path: '/sectors'
@@ -1049,6 +1154,13 @@ declare module '@tanstack/react-router' {
       path: '/services'
       fullPath: '/services'
       preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/status': {
@@ -1226,6 +1338,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CoursesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guides/': {
+      id: '/guides/'
+      path: '/guides'
+      fullPath: '/guides/'
+      preLoaderRoute: typeof GuidesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/$slug': {
+      id: '/guides/$slug'
+      path: '/guides/$slug'
+      fullPath: '/guides/$slug'
+      preLoaderRoute: typeof GuidesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/internships/': {
       id: '/internships/'
       path: '/internships'
@@ -1252,6 +1378,20 @@ declare module '@tanstack/react-router' {
       path: '/members/$username'
       fullPath: '/members/$username'
       preLoaderRoute: typeof MembersUsernameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portfolio/': {
+      id: '/portfolio/'
+      path: '/portfolio'
+      fullPath: '/portfolio/'
+      preLoaderRoute: typeof PortfolioIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portfolio/$slug': {
+      id: '/portfolio/$slug'
+      path: '/portfolio/$slug'
+      fullPath: '/portfolio/$slug'
+      preLoaderRoute: typeof PortfolioSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/r/$code': {
@@ -1453,18 +1593,21 @@ const rootRouteChildren: RootRouteChildren = {
   CorporateRoute: CorporateRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   GuardianConsentRoute: GuardianConsentRoute,
+  ImpactRoute: ImpactRoute,
+  IndexnowKeyDottxtRoute: IndexnowKeyDottxtRoute,
   InviteRoute: InviteRoute,
   LearningRoute: LearningRoute,
   LoginRoute: LoginRoute,
   OrganisationRoute: OrganisationRouteWithChildren,
   PartnersRoute: PartnersRoute,
-  PortfolioRoute: PortfolioRoute,
   PrivacyRoute: PrivacyRoute,
   RegisterRoute: RegisterRoute,
   ResendVerificationRoute: ResendVerificationRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   SectorsRoute: SectorsRoute,
   ServicesRoute: ServicesRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   StatusRoute: StatusRoute,
   SupervisorRoute: SupervisorRoute,
   SupportRoute: SupportRoute,
@@ -1474,13 +1617,17 @@ const rootRouteChildren: RootRouteChildren = {
   AccountOrganisationsRoute: AccountOrganisationsRoute,
   AuthCompleteRoute: AuthCompleteRoute,
   CertificateIdRoute: CertificateIdRoute,
+  GuidesSlugRoute: GuidesSlugRoute,
   InternshipsSlugRoute: InternshipsSlugRoute,
   MembersUsernameRoute: MembersUsernameRoute,
+  PortfolioSlugRoute: PortfolioSlugRoute,
   RCodeRoute: RCodeRoute,
   ReviewTokenRoute: ReviewTokenRoute,
   CoursesIndexRoute: CoursesIndexRoute,
+  GuidesIndexRoute: GuidesIndexRoute,
   InternshipsIndexRoute: InternshipsIndexRoute,
   MembersIndexRoute: MembersIndexRoute,
+  PortfolioIndexRoute: PortfolioIndexRoute,
   CoursesSlugIndexRoute: CoursesSlugIndexRoute,
   CoursesSlugLearnLessonSlugRoute: CoursesSlugLearnLessonSlugRoute,
 }

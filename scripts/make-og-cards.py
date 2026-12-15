@@ -11,6 +11,8 @@ repository on first run, or read from --fonts. Nothing from the network is used 
 committed and served as static files.
 """
 import argparse
+import hashlib
+import json
 import os
 import sys
 import textwrap
@@ -20,6 +22,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "public", "og")
+ACADEMY = os.path.join(ROOT, "..", "backend", "content", "academy.json")
+# Which cards exist and the text each was drawn from. The site reads it; a test fails when it is out of date.
+MANIFEST = os.path.join(ROOT, "src", "lib", "og-cards.json")
 LOGO = os.path.join(ROOT, "src", "assets", "mdl-wordmark.png")
 W, H = 1200, 630
 NAVY = (14, 29, 77)        # --primary, oklch(0.25 0.085 264)
@@ -34,13 +39,26 @@ FONT_FILES = {
     "Onest[wght].ttf": f"{BASE}/onest/Onest%5Bwght%5D.ttf",
 }
 
-# One card per launch course (slug -> title, one-line promise), plus the general and invitation cards.
+# The general cards. Course cards come from academy.json: one for every published course.
 CARDS = {
     "default": ("Free digital skills for Rwanda", "Practical courses, internships and real projects from Minds Digital Legacy."),
     "invite": ("A friend invited you to learn", "Create a free account and start with practical digital skills."),
-    "course-introduction-to-computers": ("Introduction to Computers", "Learn how a computer works and use one with confidence. Free to start."),
-    "course-internet-and-email": ("Internet and Email", "Search safely, set up email and write a professional message. Free to start."),
 }
+
+
+def course_cards():
+    with open(ACADEMY, encoding="utf-8") as f:
+        courses = json.load(f)["courses"]
+    return {
+        f"course-{c['slug']}": (c["title"], c["summary"])
+        for c in courses
+        if c["status"] == "published"
+    }
+
+
+def digest(title, sub):
+    """Matches cardDigest() in src/lib/seo.test.ts."""
+    return hashlib.sha256(f"{title}\n{sub}".encode("utf-8")).hexdigest()[:16]
 
 
 def fonts_dir(arg):
@@ -89,7 +107,7 @@ def pattern(draw):
             draw.rounded_rectangle([x, y, x + cell - 8, y + cell - 8], radius=8, fill=col)
 
 
-def render(name, title, sub, d):
+def render(name, title, sub, d, out):
     img = Image.new("RGB", (W, H), NAVY)
     draw = ImageDraw.Draw(img)
     pattern(draw)
@@ -114,7 +132,13 @@ def render(name, title, sub, d):
         y += int(h.size * 1.22)
     t = font(d, "Onest", 30, 420)
     y += 16
-    for line in wrap(draw, sub, t, 640):
+    lines = wrap(draw, sub, t, 640)
+    # The logo plate starts here; a long summary is cut at a word rather than drawn under it.
+    room = max(1, (H - 72 - 94 - 12 - y) // 44)
+    if len(lines) > room:
+        lines = lines[:room]
+        lines[-1] = lines[-1].rstrip(".,;:") + "…"
+    for line in lines:
         draw.text((72, y), line, font=t, fill=SOFT)
         y += 44
 
@@ -131,8 +155,8 @@ def render(name, title, sub, d):
     draw.text((72 + plate.width + 22, H - 72 - plate.height + 8), "Minds Digital", font=nm, fill=WHITE)
     draw.text((72 + plate.width + 22, H - 72 - plate.height + 40), "Legacy", font=nm, fill=GOLD)
 
-    os.makedirs(OUT, exist_ok=True)
-    path = os.path.join(OUT, f"{name}.png")
+    os.makedirs(out, exist_ok=True)
+    path = os.path.join(out, f"{name}.png")
     img.save(path, optimize=True)
     print(path, os.path.getsize(path) // 1024, "KB")
 
@@ -140,7 +164,13 @@ def render(name, title, sub, d):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--fonts")
+    ap.add_argument("--out", help="write the images here instead of public/og, leaving the manifest alone")
     a = ap.parse_args()
     fd = fonts_dir(a.fonts)
-    for key, (title, sub) in CARDS.items():
-        render(key, title, sub, fd)
+    cards = {**CARDS, **course_cards()}
+    for key, (title, sub) in cards.items():
+        render(key, title, sub, fd, a.out or OUT)
+    if a.out is None:
+        with open(MANIFEST, "w", encoding="utf-8") as f:
+            json.dump({k: digest(*v) for k, v in cards.items()}, f, indent=2)
+            f.write("\n")

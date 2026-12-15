@@ -5,6 +5,10 @@ import { Button } from "@/components/ui/button";
 import { certificatesApi } from "@/lib/academy";
 import { formatIssued } from "@/lib/assess";
 import { useSession } from "@/lib/session";
+import { ShareKit } from "@/components/site/ShareKit";
+import { TRADING_NAME } from "@/lib/legal";
+import { SITE } from "@/lib/seo";
+import { linkedInCertificationUrl } from "@/lib/share";
 
 export const Route = createFileRoute("/certificate/$id")({
   head: () => ({
@@ -17,6 +21,10 @@ export const Route = createFileRoute("/certificate/$id")({
   }),
   component: CertificatePage,
 });
+
+/** The address a verifier opens: the official one when configured. Only rendered in the browser. */
+const verifyUrl = (id: string): string =>
+  `${SITE || window.location.origin}/certificate/${encodeURIComponent(id)}`;
 
 function CertificatePage() {
   const { id } = Route.useParams();
@@ -120,6 +128,38 @@ function CertificatePage() {
           <Link to="/courses">Browse courses</Link>
         </Button>
       </div>
+      {cert.data && own && !own.hidden && !own.revoked ? (
+        <section
+          aria-labelledby="share-certificate"
+          className="mt-8 rounded-xl border border-border p-5 print:hidden"
+        >
+          <h2 id="share-certificate" className="text-lg font-bold text-primary">
+            Show your certificate
+          </h2>
+          <p className="mb-4 mt-1 text-sm text-muted-foreground">
+            Only you see these choices. Anyone you give the link to can see this page.
+          </p>
+          <Button asChild variant="gold" size="sm" className="mb-4">
+            <a
+              href={linkedInCertificationUrl({
+                name: cert.data.course,
+                organisation: TRADING_NAME,
+                issuedOn: cert.data.issuedOn,
+                url: verifyUrl(id),
+                id,
+              })}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Add to LinkedIn profile
+            </a>
+          </Button>
+          <ShareKit
+            url={verifyUrl(id)}
+            subject={{ kind: "certificate", title: cert.data.course }}
+          />
+        </section>
+      ) : null}
       {own?.hidden ? (
         <p className="mt-3 text-center text-sm text-muted-foreground print:hidden">
           This page is hidden. Only you can see your certificate; other people will see “not

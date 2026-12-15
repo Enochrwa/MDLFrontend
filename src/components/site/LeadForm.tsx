@@ -62,11 +62,14 @@ const FAILURE_TEXT: Partial<Record<ApiFailure["reason"], string>> = {
 export function LeadForm({
   form,
   title,
+  headingLevel = 3,
   fields,
   submitLabel = "Submit",
 }: {
   form: FormKey;
   title: string;
+  /** The form sits under an H2 on most pages; a page with no H2 above it (the contact page) passes 2. */
+  headingLevel?: 2 | 3;
   fields: Field[];
   submitLabel?: string;
 }) {
@@ -127,13 +130,14 @@ export function LeadForm({
       </div>
     );
   }
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
       className="rounded-xl border border-border bg-card p-6 shadow-card md:p-8"
       noValidate
     >
-      <h3 className="mb-5 text-xl font-bold text-primary">{title}</h3>
+      <Heading className="mb-5 text-xl font-bold text-primary">{title}</Heading>
       <div className="grid gap-4 md:grid-cols-2">
         {fields.map((f) => (
           <label

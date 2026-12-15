@@ -243,10 +243,11 @@ export interface PublicCaseStudy {
   publishedAt: string;
 }
 
-export function useCaseStudies() {
+export function useCaseStudies(initial?: { data: PublicCaseStudy[]; updatedAt: number }) {
   return useQuery({
     queryKey: ["case-studies"],
     staleTime: 60_000,
+    ...(initial ? { initialData: initial.data, initialDataUpdatedAt: initial.updatedAt } : {}),
     retry: false,
     queryFn: async (): Promise<PublicCaseStudy[]> => {
       const r = await request<{ items: PublicCaseStudy[] }>("GET", "/case-studies");

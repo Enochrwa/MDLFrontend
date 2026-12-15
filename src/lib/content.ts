@@ -346,3 +346,43 @@ export const corporateOffers: CorporateOffer[] = [
 /** The line under the services list: specialist work is never done by MDL itself (proposal s4.1B). */
 export const SPECIALIST_NOTE =
   "Specialist work, such as security testing, is done by qualified partners or declined.";
+
+/** A readable, unique anchor for an offer (`Data & Business Intelligence` -> `data-and-business-intelligence`). */
+export const offerId = (title: string): string =>
+  title
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+/**
+ * How a service request is handled (Sprint 13, C5). Each step is something the system already enforces
+ * (ADR 0015): the request is recorded, work outside our competence is declined or passed to partners, the build
+ * needs a signed agreement, and a review is sent after handover. Nothing here promises a time or a price.
+ */
+export const howWeWork: readonly { title: string; text: string }[] = [
+  {
+    title: "You tell us what you need",
+    text: "Send the request form. It does not commit either side, and we only use it to reply to you.",
+  },
+  {
+    title: "We look at it honestly",
+    text: "If the work is outside what we do ourselves, we say so. Specialist work goes to qualified partners or is declined.",
+  },
+  {
+    title: "We agree the scope and the price in writing",
+    text: "Nothing is built before this is agreed.",
+  },
+  {
+    title: "We build once the agreement is signed",
+    text: "The signed agreement is the point where work starts.",
+  },
+  {
+    title: "We hand over and support",
+    text: "You receive the finished work, and we stay available for support afterwards.",
+  },
+  {
+    title: "We ask how it went",
+    text: "After handover we send you a short review link, so we learn from every project.",
+  },
+];

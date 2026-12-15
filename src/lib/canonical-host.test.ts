@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canonicalRedirect } from "./canonical-host";
+import { canonicalRedirect, robotsTagFor } from "./canonical-host";
 
 const SITE = "https://mindsdigitallegacy.co.rw";
 const LEGACY = "mindsdigitallegacy.labsenoch.workers.dev, mindsdigitallegacy-sigma.vercel.app";
@@ -45,5 +45,29 @@ describe("canonicalRedirect", () => {
   it("does nothing without a valid site address", () => {
     expect(canonicalRedirect("https://www.example.rw/", undefined, LEGACY)).toBeUndefined();
     expect(canonicalRedirect("https://www.example.rw/", "example.rw", LEGACY)).toBeUndefined();
+  });
+});
+
+describe("robotsTagFor", () => {
+  const site = "https://mindsdigitallegacy.co.rw";
+
+  it("sends nothing on the official address", () => {
+    expect(robotsTagFor("https://mindsdigitallegacy.co.rw/about", site)).toBeUndefined();
+  });
+
+  it("keeps a preview or old address out of search results", () => {
+    expect(robotsTagFor("https://mdl-git-feat-x-enochrwa.vercel.app/", site)).toBe(
+      "noindex, nofollow",
+    );
+    expect(robotsTagFor("https://mindsdigitallegacy.labsenoch.workers.dev/", site)).toBe(
+      "noindex, nofollow",
+    );
+  });
+
+  it("never hides local development, or anything when no site address is set", () => {
+    expect(robotsTagFor("http://localhost:3000/", site)).toBeUndefined();
+    expect(robotsTagFor("http://127.0.0.1:3000/", site)).toBeUndefined();
+    expect(robotsTagFor("https://anything.example/", undefined)).toBeUndefined();
+    expect(robotsTagFor("https://anything.example/", "http://not-https.example")).toBeUndefined();
   });
 });

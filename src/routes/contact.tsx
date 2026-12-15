@@ -1,3 +1,4 @@
+import { canonicalLinks } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHero } from "@/components/site/Layout";
 import { LeadForm } from "@/components/site/LeadForm";
@@ -5,6 +6,7 @@ import { contactBasics } from "@/components/site/leadFields";
 import { ContactDetails } from "@/components/site/ContactDetails";
 export const Route = createFileRoute("/contact")({
   head: () => ({
+    links: canonicalLinks("/contact"),
     meta: [
       { title: "Contact Us | Minds Digital Legacy" },
       {
@@ -37,6 +39,7 @@ export const Route = createFileRoute("/contact")({
           <LeadForm
             form="contact"
             title="Send a message"
+            headingLevel={2}
             submitLabel="Send message"
             fields={[
               ...contactBasics,

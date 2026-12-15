@@ -1,3 +1,4 @@
+import { canonicalLinks } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpen } from "lucide-react";
@@ -11,6 +12,7 @@ import { academyApi } from "@/lib/academy";
 
 export const Route = createFileRoute("/academy")({
   head: () => ({
+    links: canonicalLinks("/academy"),
     meta: [
       { title: "MDL Digital Training Academy | Minds Digital Legacy" },
       {
@@ -103,6 +105,17 @@ function AcademyPage() {
             );
           })}
         </div>
+      </section>
+      <section className="container-mdl pb-16">
+        <h2 className="text-2xl font-bold text-primary">Not sure where to start?</h2>
+        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+          Read a short guide first. Each one explains a topic in plain English and ends with the
+          free course that teaches it.{" "}
+          <Link to="/guides" className="font-medium text-primary underline">
+            Read the guides
+          </Link>
+          .
+        </p>
       </section>
       <section className="bg-muted py-16">
         <div className="container-mdl max-w-3xl">

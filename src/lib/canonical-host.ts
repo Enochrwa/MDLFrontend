@@ -40,3 +40,24 @@ export function canonicalRedirect(
 
   return `${site}${url.pathname}${url.search}`;
 }
+
+/**
+ * Any copy of the site that is not on the official address (a Vercel preview, a workers.dev name that is not
+ * redirected, a staging host) must never be listed by search engines: it would compete with the real site as a
+ * duplicate. Returns the `X-Robots-Tag` value to send, or undefined for the official host, local development and
+ * builds with no site address (nothing is hidden by mistake).
+ */
+export function robotsTagFor(requestUrl: string, siteUrl: string | undefined): string | undefined {
+  const site = (siteUrl ?? "").trim().replace(/\/+$/, "");
+  if (!/^https:\/\/[^/\s]+$/i.test(site)) return undefined;
+  let url: URL;
+  try {
+    url = new URL(requestUrl);
+  } catch {
+    return undefined;
+  }
+  const host = url.host.toLowerCase();
+  if (host === new URL(site).host.toLowerCase()) return undefined;
+  if (/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host)) return undefined;
+  return "noindex, nofollow";
+}

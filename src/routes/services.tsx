@@ -1,13 +1,16 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { canonicalLinks } from "@/lib/seo";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { PageHero, SectionTitle } from "@/components/site/Layout";
 import { LeadForm } from "@/components/site/LeadForm";
 import { contactBasics } from "@/components/site/leadFields";
+import { HowWeWork } from "@/components/site/HowWeWork";
 import { StatusBadge } from "@/components/site/StatusBadge";
-import { SPECIALIST_NOTE, services } from "@/lib/content";
+import { SPECIALIST_NOTE, offerId, services } from "@/lib/content";
 import { BUDGET_BANDS, SECTOR_OPTIONS, TIMELINES } from "@/lib/leads";
 export const Route = createFileRoute("/services")({
   head: () => ({
+    links: canonicalLinks("/services"),
     meta: [
       { title: "Technology Services | Minds Digital Legacy" },
       {
@@ -34,13 +37,20 @@ export const Route = createFileRoute("/services")({
       />
       <section className="container-mdl grid gap-5 py-16 md:grid-cols-2 lg:grid-cols-3">
         {services.map((s) => (
-          <div key={s.title} className="rounded-xl border border-border bg-card p-6 shadow-card">
+          <section
+            key={s.title}
+            id={offerId(s.title)}
+            aria-labelledby={`${offerId(s.title)}-title`}
+            className="flex scroll-mt-24 flex-col rounded-xl border border-border bg-card p-6 shadow-card"
+          >
             <div className="flex items-start justify-between gap-3">
               <s.icon className="h-8 w-8 text-accent" />
               <StatusBadge status={s.status} />
             </div>
-            <h2 className="mt-4 text-xl font-bold text-primary">{s.title}</h2>
-            <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+            <h2 id={`${offerId(s.title)}-title`} className="mt-4 text-xl font-bold text-primary">
+              {s.title}
+            </h2>
+            <ul className="mt-4 flex-1 space-y-2 text-sm text-muted-foreground">
               {s.items.map((i) => (
                 <li key={i} className="flex gap-2">
                   <Check className="h-4 w-4 shrink-0 text-accent" />
@@ -48,10 +58,18 @@ export const Route = createFileRoute("/services")({
                 </li>
               ))}
             </ul>
-          </div>
+            <Link
+              to="/services"
+              hash="request"
+              className="mt-5 text-sm font-medium text-primary underline"
+            >
+              Request {s.title}
+            </Link>
+          </section>
         ))}
       </section>
       <p className="container-mdl -mt-8 pb-12 text-sm text-muted-foreground">{SPECIALIST_NOTE}</p>
+      <HowWeWork />
       <section id="request" className="bg-muted py-16">
         <div className="container-mdl max-w-3xl">
           <SectionTitle eyebrow="Get started" title="Request a service" />

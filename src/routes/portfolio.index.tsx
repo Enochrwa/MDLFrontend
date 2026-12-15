@@ -1,12 +1,24 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { canonicalLinks } from "@/lib/seo";
+import { loadPublic } from "@/lib/public-api";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { PageHero } from "@/components/site/Layout";
 import { ExampleCard } from "@/components/site/ExampleCard";
 import { caseStudyCopy, portfolioCopy, projects } from "@/lib/content";
 import { useCaseStudies } from "@/lib/delivery";
 import type { PublicCaseStudy } from "@/lib/delivery";
 
-export const Route = createFileRoute("/portfolio")({
+export const Route = createFileRoute("/portfolio/")({
+  // Rendered on the server so the links to each case study are in the first HTML.
+  loader: async ({ context }) => ({
+    studies: await loadPublic(
+      context.queryClient,
+      ["case-studies"],
+      "/case-studies",
+      (body) => (body as { items: PublicCaseStudy[] }).items,
+    ),
+  }),
   head: () => ({
+    links: canonicalLinks("/portfolio"),
     meta: [
       { title: portfolioCopy.metaTitle },
       { name: "description", content: portfolioCopy.description },
@@ -23,7 +35,11 @@ function CaseStudyCard({ cs }: { cs: PublicCaseStudy }) {
   return (
     <article className="rounded-xl border border-border bg-card p-6 shadow-card">
       <span className="eyebrow">{cs.sector}</span>
-      <h3 className="mt-2 text-xl font-bold text-primary">{cs.title}</h3>
+      <h3 className="mt-2 text-xl font-bold text-primary">
+        <Link to="/portfolio/$slug" params={{ slug: cs.slug }} className="hover:underline">
+          {cs.title}
+        </Link>
+      </h3>
       {cs.clientName ? <p className="mt-1 text-sm font-medium">{cs.clientName}</p> : null}
       <p className="mt-2 text-muted-foreground">{cs.summary}</p>
       {cs.challenge ? (
@@ -57,7 +73,8 @@ function CaseStudyCard({ cs }: { cs: PublicCaseStudy }) {
 }
 
 function PortfolioPage() {
-  const studies = useCaseStudies();
+  const { studies: loaded } = Route.useLoaderData();
+  const studies = useCaseStudies(loaded.state === "ok" ? loaded : undefined);
   const items = studies.data ?? [];
   return (
     <>

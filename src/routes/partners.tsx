@@ -1,3 +1,4 @@
+import { canonicalLinks } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { Handshake } from "lucide-react";
 import { PageHero, SectionTitle } from "@/components/site/Layout";
@@ -12,6 +13,7 @@ const DESCRIPTION =
 
 export const Route = createFileRoute("/partners")({
   head: () => ({
+    links: canonicalLinks("/partners"),
     meta: [
       { title: TITLE },
       { name: "description", content: DESCRIPTION },

@@ -100,6 +100,20 @@ export function checkEnv(env) {
     }
   }
 
+  // Where the server reads published courses and open internships for sitemap.xml (docs/25, Sprint 11).
+  const sitemapApi = (env["VITE_SITEMAP_API_ORIGIN"] ?? "").trim();
+  if (sitemapApi !== "" && !/^https:\/\/[^/\s]+$/i.test(sitemapApi) && !LOCAL.test(sitemapApi)) {
+    errors.push(
+      `VITE_SITEMAP_API_ORIGIN must be the API's https address with no path or trailing slash, for example https://mdl-api.onrender.com (got "${sitemapApi}").`,
+    );
+  }
+
+  // The same key as the API's INDEXNOW_KEY (docs/25, Sprint 14).
+  const indexNow = (env["VITE_INDEXNOW_KEY"] ?? "").trim();
+  if (indexNow !== "" && !/^[A-Za-z0-9-]{8,128}$/.test(indexNow)) {
+    errors.push("VITE_INDEXNOW_KEY must be 8 to 128 letters, digits or dashes.");
+  }
+
   const api =
     proxy !== ""
       ? `proxied to ${proxy}`

@@ -31,6 +31,9 @@ export default defineConfig(({ command, mode }) => {
     Object.entries(env).map(([k, v]) => [`import.meta.env.${k}`, JSON.stringify(v)]),
   );
 
+  // The server reads public records straight from the API (src/lib/public-api.ts). Used by server code only.
+  define["import.meta.env.SSR_API_PROXY_TARGET"] = JSON.stringify(API_PROXY_TARGET);
+
   return {
     define,
     css: { transformer: "lightningcss" },

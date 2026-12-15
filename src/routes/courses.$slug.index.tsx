@@ -1,38 +1,119 @@
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Eye, PlayCircle, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { PageHero } from "@/components/site/Layout";
+import { Breadcrumbs } from "@/components/site/Breadcrumbs";
+import { trailFor } from "@/lib/breadcrumbs";
 import { Blocks } from "@/components/academy/Blocks";
-import { LEVEL_LABEL, academyApi, formatDuration } from "@/lib/academy";
+import { ShareCourse } from "@/components/academy/ShareCourse";
+import { CourseCardView } from "@/components/academy/CourseCardView";
+import { LEVEL_LABEL, academyApi, formatDuration, relatedCourses } from "@/lib/academy";
+import type { CourseCard, CourseDetail } from "@/lib/academy";
+import { guidesForCourse } from "@/lib/guides";
+import { TRADING_NAME } from "@/lib/legal";
+import { answerTryLater, loadPublic } from "@/lib/public-api";
 import { failureText } from "@/components/auth/helpers";
-import { courseCard, previewMeta } from "@/lib/seo";
+import {
+  NOT_FOUND_META,
+  breadcrumbJsonLd,
+  canonicalLinks,
+  courseCard,
+  courseJsonLd,
+  jsonLd,
+  previewMeta,
+} from "@/lib/seo";
 import { useSession } from "@/lib/session";
 
+const ANCESTORS = [
+  { name: "Home", to: "/" },
+  { name: "Courses", to: "/courses" },
+] as const;
+
+const LANGUAGE_LABEL: Record<CourseDetail["language"], string> = {
+  en: "English",
+  rw: "Kinyarwanda",
+  fr: "French",
+};
+
 export const Route = createFileRoute("/courses/$slug/")({
-  head: ({ params }) => ({
-    meta: [
-      { title: "Course | Minds Digital Legacy" },
-      ...previewMeta({
-        title: "Free digital skills course | Minds Digital Legacy",
-        description: "Practical lessons you can follow at your own pace.",
-        card: courseCard(params.slug),
-        path: `/courses/${params.slug}`,
-      }),
-    ],
-  }),
+  loader: async ({ params, context }) => {
+    // The key the page's own query uses, so it renders from the cache with no second request. The catalogue is
+    // read beside it for the "more courses" links; if it cannot be read the page simply has none.
+    const [course, catalogue] = await Promise.all([
+      loadPublic(
+        context.queryClient,
+        ["course", params.slug],
+        `/courses/${encodeURIComponent(params.slug)}`,
+        (body) => (body as { course: CourseDetail }).course,
+      ),
+      loadPublic(
+        context.queryClient,
+        ["catalogue", "", ""],
+        "/courses",
+        (body) => body as { courses: CourseCard[] },
+      ),
+    ]);
+    if (course.state === "missing") throw notFound();
+    if (course.state === "unavailable") answerTryLater();
+    return { course, catalogue };
+  },
+  head: ({ params, loaderData }) => {
+    // No loader data means the loader said "not found".
+    if (loaderData === undefined) return { meta: NOT_FOUND_META };
+    const course = loaderData.course.state === "ok" ? loaderData.course.data : undefined;
+    const path = `/courses/${params.slug}`;
+    const title = course ? `${course.title} | Free course | MDL` : "Course | Minds Digital Legacy";
+    const description = course?.summary ?? "Practical lessons you can follow at your own pace.";
+    const blocks = course
+      ? [
+          courseJsonLd(course, TRADING_NAME),
+          breadcrumbJsonLd(trailFor(ANCESTORS, { name: course.title, path })),
+        ]
+      : [];
+    return {
+      links: canonicalLinks(path),
+      meta: [
+        { title },
+        { name: "description", content: description },
+        ...previewMeta({ title, description, card: courseCard(params.slug), path }),
+      ],
+      scripts: blocks.flatMap((block) => (block ? [jsonLd(block)] : [])),
+    };
+  },
   component: CoursePage,
+  notFoundComponent: CourseNotFound,
 });
+
+function CourseNotFound() {
+  return (
+    <div className="container-mdl py-16">
+      <h1 className="text-2xl font-bold text-primary">Course not found</h1>
+      <p className="mt-2 text-muted-foreground">
+        It may have been renamed or is not published yet.
+      </p>
+      <Button asChild className="mt-6">
+        <Link to="/courses">Browse courses</Link>
+      </Button>
+    </div>
+  );
+}
 
 function CoursePage() {
   const { slug } = Route.useParams();
+  const { course: loaded, catalogue } = Route.useLoaderData();
+  const initial = loaded.state === "ok" && loaded.data.slug === slug ? loaded : undefined;
   const session = useSession();
   const navigate = useNavigate();
   const client = useQueryClient();
 
   const course = useQuery({
     queryKey: ["course", slug],
+    // The server's copy comes from the loader; it never fetches from inside a component.
+    enabled: typeof window !== "undefined",
+    staleTime: 60_000,
+    ...(initial ? { initialData: initial.data, initialDataUpdatedAt: initial.updatedAt } : {}),
     queryFn: async () => {
       const r = await academyApi.course(slug);
       if (!r.ok) throw new Error(r.reason);
@@ -67,18 +148,20 @@ function CoursePage() {
         Loading course…
       </p>
     );
-  if (course.isError || !course.data)
+  if (!course.data) {
+    // The API's "no such course" arrives as a refusal; anything else is a passing problem.
+    if (course.error?.message === "rejected") return <CourseNotFound />;
     return (
       <div className="container-mdl py-16">
-        <h1 className="text-2xl font-bold text-primary">Course not found</h1>
-        <p className="mt-2 text-muted-foreground">
-          It may have been renamed or is not published yet.
+        <p role="alert" className="text-muted-foreground">
+          {failureText(course.error?.message ?? "unavailable")}
         </p>
-        <Button asChild className="mt-6">
-          <Link to="/courses">Browse courses</Link>
+        <Button className="mt-6" onClick={() => void course.refetch()}>
+          Try again
         </Button>
       </div>
     );
+  }
 
   const c = course.data;
   const mine = enrolment.data ?? enrol.data ?? null;
@@ -89,6 +172,7 @@ function CoursePage() {
   return (
     <>
       <PageHero eyebrow={c.category.name} title={c.title} text={c.summary} />
+      <Breadcrumbs ancestors={ANCESTORS} current={c.title} />
       <div className="container-mdl grid gap-10 py-12 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-10">
           <section aria-labelledby="about">
@@ -97,6 +181,14 @@ function CoursePage() {
             </h2>
             <Blocks blocks={c.description} />
           </section>
+          {c.audience ? (
+            <section aria-labelledby="audience">
+              <h2 id="audience" className="mb-3 text-2xl font-bold text-primary">
+                Who this course is for
+              </h2>
+              <p className="leading-7 text-foreground/90">{c.audience}</p>
+            </section>
+          ) : null}
           <section aria-labelledby="learn">
             <h2 id="learn" className="mb-3 text-2xl font-bold text-primary">
               What you will learn
@@ -162,6 +254,10 @@ function CoursePage() {
               <dd>{LEVEL_LABEL[c.level]}</dd>
             </div>
             <div className="flex justify-between">
+              <dt className="text-muted-foreground">Language</dt>
+              <dd>{LANGUAGE_LABEL[c.language]}</dd>
+            </div>
+            <div className="flex justify-between">
               <dt className="text-muted-foreground">Lessons</dt>
               <dd>{c.stats.lessonCount}</dd>
             </div>
@@ -173,15 +269,13 @@ function CoursePage() {
           {c.prerequisites.length > 0 ? (
             <p className="mt-4 text-sm text-muted-foreground">
               Helpful first:{" "}
-              {c.prerequisites.map((p) => (
-                <Link
-                  key={p.slug}
-                  to="/courses/$slug"
-                  params={{ slug: p.slug }}
-                  className="underline"
-                >
-                  {p.title}
-                </Link>
+              {c.prerequisites.map((p, i) => (
+                <span key={p.slug}>
+                  {i > 0 ? ", " : ""}
+                  <Link to="/courses/$slug" params={{ slug: p.slug }} className="underline">
+                    {p.title}
+                  </Link>
+                </span>
               ))}
             </p>
           ) : null}
@@ -238,8 +332,58 @@ function CoursePage() {
             ) : null}
           </div>
         </aside>
+        {/* Below both columns: a course is shared after reading about it. */}
+        <div className="lg:col-span-2">
+          <ShareCourse key={slug} slug={slug} title={c.title} />
+        </div>
       </div>
+      <RelatedLinks
+        course={c}
+        others={catalogue.state === "ok" ? relatedCourses(catalogue.data.courses, c) : []}
+      />
     </>
+  );
+}
+
+/** Links onward from a course: other courses and the guides that point here. Plain links, in the first HTML. */
+function RelatedLinks({ course, others }: { course: CourseDetail; others: CourseCard[] }) {
+  const guides = guidesForCourse(course.slug);
+  if (others.length === 0 && guides.length === 0) return null;
+  return (
+    <div className="container-mdl space-y-12 pb-16">
+      {guides.length > 0 ? (
+        <section aria-labelledby="course-guides">
+          <h2 id="course-guides" className="text-2xl font-bold text-primary">
+            Guides on this topic
+          </h2>
+          <ul className="mt-3 space-y-2">
+            {guides.map((g) => (
+              <li key={g.slug}>
+                <Link
+                  to="/guides/$slug"
+                  params={{ slug: g.slug }}
+                  className="font-medium text-primary underline"
+                >
+                  {g.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {others.length > 0 ? (
+        <section aria-labelledby="more-courses">
+          <h2 id="more-courses" className="text-2xl font-bold text-primary">
+            More courses
+          </h2>
+          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {others.map((o) => (
+              <CourseCardView key={o.slug} course={o} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+    </div>
   );
 }
 

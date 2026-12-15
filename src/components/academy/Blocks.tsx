@@ -7,16 +7,24 @@ const TONE = {
 } as const;
 
 /** Renders structured content. Text is always rendered as text (React escapes it); there is no HTML injection path. */
-export function Blocks({ blocks }: { blocks: ContentBlock[] }) {
+export function Blocks({
+  blocks,
+  headingLevel = 3,
+}: {
+  blocks: ContentBlock[];
+  /** A page that has its own H1 and no H2 above the text (a guide) passes 2, so the outline has no gap. */
+  headingLevel?: 2 | 3;
+}) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <div className="space-y-4 leading-7 text-foreground/90">
       {blocks.map((b, i) => {
         switch (b.type) {
           case "heading":
             return (
-              <h3 key={i} className="pt-2 text-xl font-bold text-primary">
+              <Heading key={i} className="pt-2 text-xl font-bold text-primary">
                 {b.text}
-              </h3>
+              </Heading>
             );
           case "paragraph":
             return <p key={i}>{b.text}</p>;

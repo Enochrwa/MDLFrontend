@@ -66,6 +66,8 @@ export default defineConfig({
       timeout: 300_000,
       env: {
         VITE_API_BASE_URL: API,
+        // Canonical links and JSON-LD are written only when the site address is known at build time.
+        VITE_SITE_URL: WEB,
         ...(PRODUCTION ? { NITRO_PRESET: "node-server", HOST: "127.0.0.1", PORT: "3000" } : {}),
       },
     },

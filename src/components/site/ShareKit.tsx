@@ -1,26 +1,35 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Check, Copy, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CHANNELS, CHANNEL_NOTE, X_LIMIT, messageFor, shareHref, xLength } from "@/lib/share";
-import type { ChannelId } from "@/lib/share";
+import {
+  CHANNELS,
+  CHANNEL_NOTE,
+  X_LIMIT,
+  emailSubjectFor,
+  messageFor,
+  shareHref,
+  xLength,
+} from "@/lib/share";
+import type { ChannelId, ShareSubject } from "@/lib/share";
 import { cn } from "@/lib/utils";
 
 /**
  * Pick a channel, read the message, change it if you like, then share or copy it. Nothing is sent anywhere by
  * this page: the buttons open the person's own app with the text filled in.
  */
-export function ShareKit({ url }: { url: string }) {
+export function ShareKit({ url, subject }: { url: string; subject?: ShareSubject }) {
+  const textId = useId();
   const [channel, setChannel] = useState<ChannelId>("whatsapp");
-  const [text, setText] = useState(() => messageFor("whatsapp", url));
+  const [text, setText] = useState(() => messageFor("whatsapp", url, subject));
   const [copied, setCopied] = useState(false);
-  const href = shareHref(channel, text, url);
+  const href = shareHref(channel, text, url, emailSubjectFor(subject));
   const canNativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
   const note = CHANNEL_NOTE[channel];
   const over = channel === "x" && xLength(text, url) > X_LIMIT;
 
   const pick = (id: ChannelId) => {
     setChannel(id);
-    setText(messageFor(id, url));
+    setText(messageFor(id, url, subject));
     setCopied(false);
   };
   const copy = async () => {
@@ -59,12 +68,12 @@ export function ShareKit({ url }: { url: string }) {
         ))}
       </div>
 
-      <label htmlFor="share-text" className="mt-4 block text-sm font-medium">
+      <label htmlFor={textId} className="mt-4 block text-sm font-medium">
         Your message{" "}
         <span className="font-normal text-muted-foreground">(change it if you like)</span>
       </label>
       <textarea
-        id="share-text"
+        id={textId}
         value={text}
         onChange={(e) => setText(e.target.value)}
         rows={channel === "email" ? 7 : 5}

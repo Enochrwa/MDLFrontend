@@ -1,3 +1,4 @@
+import { canonicalLinks } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { Eye, Target, Award, Users, Lightbulb, Shield } from "lucide-react";
 import { PageHero, SectionTitle } from "@/components/site/Layout";
@@ -5,6 +6,7 @@ import { pillars } from "@/lib/content";
 import { visibleTeam } from "@/lib/company";
 export const Route = createFileRoute("/about")({
   head: () => ({
+    links: canonicalLinks("/about"),
     meta: [
       { title: "About MDL | Minds Digital Legacy" },
       {

@@ -1,3 +1,4 @@
+import { canonicalLinks } from "@/lib/seo";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ClipboardCheck, GraduationCap, Briefcase, ShieldCheck, UserCheck } from "lucide-react";
 import { PageHero, SectionTitle } from "@/components/site/Layout";
@@ -7,8 +8,9 @@ import { PostingCard } from "@/components/internships/PostingCard";
 import { SearchFilters } from "@/components/internships/SearchFilters";
 import { departments } from "@/lib/content";
 import { Button } from "@/components/ui/button";
-import { parseFilters, usePostings } from "@/lib/internships";
-import type { Filters } from "@/lib/internships";
+import { KEYS, parseFilters, searchQueryString, usePostings } from "@/lib/internships";
+import type { Filters, SearchResponse } from "@/lib/internships";
+import { loadPublic } from "@/lib/public-api";
 import { useSession } from "@/lib/session";
 
 const DESCRIPTION =
@@ -16,7 +18,22 @@ const DESCRIPTION =
 
 export const Route = createFileRoute("/internships/")({
   validateSearch: (search: Record<string, unknown>): Filters => parseFilters(search),
+  loaderDeps: ({ search }) => search,
+  // The first page of results is in the HTML, so the links to each posting are there without JavaScript.
+  loader: async ({ context, deps }) => ({
+    filters: JSON.stringify(deps),
+    postings:
+      typeof window === "undefined"
+        ? await loadPublic(
+            context.queryClient,
+            [...KEYS.postings, "anonymous", deps],
+            `/internships${searchQueryString(deps, 1)}`,
+            (body) => ({ pages: [body as SearchResponse], pageParams: [1] }),
+          )
+        : undefined,
+  }),
   head: () => ({
+    links: canonicalLinks("/internships"),
     meta: [
       { title: "Internship Portal | Minds Digital Legacy" },
       { name: "description", content: DESCRIPTION },
@@ -50,9 +67,13 @@ function InternshipsPage() {
   const navigate = useNavigate({ from: Route.fullPath });
   const session = useSession();
   const signedIn = session.status === "authenticated";
+  const loaded = Route.useLoaderData();
   const postings = usePostings(
     filters,
     session.status === "authenticated" ? session.user.email : "anonymous",
+    loaded.postings?.state === "ok" && loaded.filters === JSON.stringify(filters)
+      ? loaded.postings
+      : undefined,
   );
   const items = postings.data?.pages.flatMap((page) => page.items);
   const first = postings.data?.pages[0];

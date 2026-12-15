@@ -180,6 +180,25 @@ test.describe("internship journey", () => {
     await expect(visitor.getByRole("heading", { name: "Sign in to apply" })).toBeVisible();
     await expectAccessible(visitor);
     slug = new URL(visitor.url()).pathname.split("/").at(-1) ?? "";
+
+    // The posting and the link to it are in the server's HTML (docs/25, Sprint 12).
+    const record = await (await visitor.request.get(`/internships/${slug}`)).text();
+    expect(record).toContain(`<title>${title} | Internship | MDL</title>`);
+    expect(record).toContain("Help us turn programme data into clear reports.");
+    // Searching by this title is a list nothing has read yet, so the server's short cache cannot be older
+    // than the posting.
+    const search = `/internships?q=${encodeURIComponent(title)}`;
+    const listing = await (await visitor.request.get(search)).text();
+    expect(listing).toContain(`href="/internships/${slug}"`);
+    expect(record).toContain('"@type":"JobPosting"');
+    // Opening the address directly: the browser takes over the server's page without complaint.
+    const errors: string[] = [];
+    visitor.on("pageerror", (err) => errors.push(err.message));
+    for (const path of [`/internships/${slug}`, "/internships"]) {
+      await gotoReady(visitor, path);
+      await visitor.waitForLoadState("networkidle");
+    }
+    expect(errors).toEqual([]);
   });
 
   test("a learner saves it, fills a profile and applies with an answer", async ({ page }) => {
@@ -189,7 +208,7 @@ test.describe("internship journey", () => {
     await gotoReady(page, "/account/internships");
     await page.getByLabel("Headline").fill("IT student who likes data");
     await page.getByLabel("School or university").fill("Example Polytechnic");
-    await page.getByLabel(/^Skills/).fill("Excel");
+    await page.getByRole("textbox", { name: /^Skills/ }).fill("Excel");
     await page.getByRole("button", { name: "Save profile" }).click();
     await expect(page.getByRole("button", { name: "Delete profile" })).toBeVisible();
 
@@ -222,5 +241,29 @@ test.describe("internship journey", () => {
     await page.getByText("Your answers").click();
     await expect(page.getByText("Do you have a laptop you can use?")).toBeVisible();
     await expectAccessible(page);
+  });
+
+  test("a closed posting stays readable and leads on to open ones", async ({ browser }) => {
+    test.setTimeout(150_000);
+    expect(slug).not.toBe("");
+    const admin = await newPerson(browser);
+    await adminSignIn(admin);
+    await gotoReady(admin, "/admin/internships");
+    const row = admin.getByRole("row", { name: new RegExp(title) });
+    await row.getByRole("button", { name: "Close" }).click();
+    await admin.getByRole("button", { name: "Close posting" }).click();
+    await expect(row.getByText(/closed/i).first()).toBeVisible();
+
+    const visitor = await newPerson(browser);
+    // The site's server keeps a public record for up to a minute (FRESH_MS in lib/public-api.ts), and the earlier
+    // tests just read this posting, so the first answer may still show it open. Reload until the cache has moved on.
+    await expect(async () => {
+      const response = await visitor.goto(`/internships/${slug}`);
+      expect(response?.status()).toBe(200);
+      await expect(visitor.getByRole("heading", { name: "Applications have closed" })).toBeVisible({
+        timeout: 4_000,
+      });
+    }).toPass({ timeout: 100_000, intervals: [5_000] });
+    await expect(visitor.getByRole("link", { name: "See open internships" })).toBeVisible();
   });
 });

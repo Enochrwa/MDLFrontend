@@ -4,6 +4,7 @@
  * buttons are worth showing. Nothing in this file is a permission check.
  */
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import type { InfiniteData } from "@tanstack/react-query";
 import { request } from "./api";
 
 // ------------------------------------------------------------------ vocabulary
@@ -175,6 +176,7 @@ export interface PublicPosting {
   slots: number;
   opensAt?: string;
   closesAt?: string;
+  publishedAt?: string;
   notice: string;
 }
 
@@ -364,7 +366,8 @@ export interface SearchResponse {
 }
 
 export interface PostingDetail {
-  posting: PostingView;
+  /** `closed`: it was public and no longer takes applications; the page leads on to open ones. */
+  posting: PostingView & { closed?: boolean };
   similar: PostingView[];
   applied: { id: string; status: ApplicationStatus } | null;
 }
@@ -596,13 +599,26 @@ export const KEYS = {
  * The public list, a page at a time, so every published internship can be reached. The answer is personal
  * (saved, match), so the key includes who is looking.
  */
-export function usePostings(filters: Filters = {}, viewer = "anonymous") {
+/** What a route loader read on the server, as a starting point for the anonymous view only. */
+export interface FromLoader<T> {
+  data: T;
+  updatedAt: number;
+}
+
+export function usePostings(
+  filters: Filters = {},
+  viewer = "anonymous",
+  initial?: FromLoader<InfiniteData<SearchResponse, number>>,
+) {
   return useInfiniteQuery({
     queryKey: [...KEYS.postings, viewer, filters],
     enabled: typeof window !== "undefined",
     staleTime: 30_000,
     initialPageParam: 1,
     placeholderData: keepPreviousData,
+    ...(initial && viewer === "anonymous"
+      ? { initialData: initial.data, initialDataUpdatedAt: initial.updatedAt }
+      : {}),
     queryFn: async ({ pageParam }) => {
       const r = await internshipsApi.list(pageParam, filters);
       if (!r.ok) throw new Error(r.reason);
@@ -613,12 +629,21 @@ export function usePostings(filters: Filters = {}, viewer = "anonymous") {
   });
 }
 
-export function usePosting(slug: string, viewer = "anonymous") {
+export function usePosting(
+  slug: string,
+  viewer = "anonymous",
+  initial?: FromLoader<PostingDetail>,
+) {
   return useQuery({
     queryKey: [...KEYS.posting(slug), viewer],
     enabled: typeof window !== "undefined",
     staleTime: 30_000,
     retry: false,
+    ...(initial && viewer === "anonymous"
+      ? { initialData: initial.data, initialDataUpdatedAt: initial.updatedAt }
+      : {}),
+    // Signing in changes the key: keep showing this posting (never another one) while the personal view loads.
+    placeholderData: (previous) => (previous?.posting.slug === slug ? previous : undefined),
     queryFn: async () => {
       const r = await internshipsApi.get(slug);
       if (!r.ok)

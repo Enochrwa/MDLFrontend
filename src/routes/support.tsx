@@ -1,3 +1,4 @@
+import { canonicalLinks } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Clock, LifeBuoy, MessageSquareText } from "lucide-react";
 import { PageHero } from "@/components/site/Layout";
@@ -7,6 +8,7 @@ import { CONTACT, MAILBOXES } from "@/lib/company";
 
 export const Route = createFileRoute("/support")({
   head: () => ({
+    links: canonicalLinks("/support"),
     meta: [
       { title: "Help and support | Minds Digital Legacy" },
       {

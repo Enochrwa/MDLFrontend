@@ -5,12 +5,31 @@ import { Button } from "@/components/ui/button";
 import { SectionTitle } from "@/components/site/Layout";
 import { StatusBadge } from "@/components/site/StatusBadge";
 import { pillars, services, sectors } from "@/lib/content";
+import { GUIDES } from "@/lib/guides";
 import { Pattern } from "@/components/brand/Pattern";
-import { previewMeta } from "@/lib/seo";
+import { canonicalLinks, jsonLd, organizationJsonLd, previewMeta } from "@/lib/seo";
+import { CONTACT, socialLinks } from "@/lib/company";
+import { TRADING_NAME } from "@/lib/legal";
 import { useLocale } from "@/lib/locale-context";
+
+/** Who we are, as data for search engines. Built from the same constants the contact page shows; empty without a site address. */
+function organizationScripts() {
+  const data = organizationJsonLd({
+    sameAs: socialLinks().map((p) => p.url),
+    name: TRADING_NAME,
+    description:
+      "MDL empowers individuals, businesses and institutions in Rwanda with technology solutions, digital skills training and internships.",
+    location: CONTACT.location,
+    ...(CONTACT.email ? { email: CONTACT.email } : {}),
+    ...(CONTACT.phone ? { phone: CONTACT.phone } : {}),
+  });
+  return data === undefined ? [] : [jsonLd(data)];
+}
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: canonicalLinks("/"),
+    scripts: organizationScripts(),
     meta: [
       { title: "Minds Digital Legacy (MDL) | Technology, Training & Internships" },
       {
@@ -192,6 +211,31 @@ function Home() {
         <Button asChild variant="outline" className="mt-8">
           <Link to="/sectors">See how we work with each</Link>
         </Button>
+      </section>
+
+      <section className="bg-muted py-20">
+        <div className="container-mdl">
+          <SectionTitle
+            eyebrow="Guides"
+            title="New to this? Start with a short guide"
+            text="Plain-English answers to common beginner questions, each ending with the free course that teaches the topic."
+          />
+          <ul className="grid gap-4 md:grid-cols-3">
+            {GUIDES.slice(0, 3).map((g) => (
+              <li key={g.slug} className="rounded-xl bg-card p-6 shadow-card">
+                <h3 className="font-bold text-primary">
+                  <Link to="/guides/$slug" params={{ slug: g.slug }} className="hover:underline">
+                    {g.title}
+                  </Link>
+                </h3>
+                <p className="mt-2 text-sm text-muted-foreground">{g.description}</p>
+              </li>
+            ))}
+          </ul>
+          <Button asChild variant="outline" className="mt-8">
+            <Link to="/guides">All guides</Link>
+          </Button>
+        </div>
       </section>
 
       <section className="relative overflow-hidden bg-primary text-primary-foreground">

@@ -1,3 +1,4 @@
+import { ShareCourse } from "@/components/academy/ShareCourse";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronLeft, ChevronRight, PartyPopper } from "lucide-react";
@@ -195,10 +196,13 @@ function LessonPage() {
           ) : null}
 
           {finished ? (
-            <p className="mt-8 flex items-center gap-2 rounded-xl bg-accent/15 p-4 text-sm font-medium">
-              <PartyPopper className="h-5 w-5 text-accent" aria-hidden /> You have finished every
-              required lesson in this course. Well done!
-            </p>
+            <div className="mt-8 space-y-3">
+              <p className="flex items-center gap-2 rounded-xl bg-accent/15 p-4 text-sm font-medium">
+                <PartyPopper className="h-5 w-5 text-accent" aria-hidden /> You have finished every
+                required lesson in this course. Well done!
+              </p>
+              <ShareCourse slug={slug} title={l.course.title} finished />
+            </div>
           ) : null}
 
           <div className="sticky bottom-0 -mx-4 mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background/95 px-4 py-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:static sm:mx-0 sm:px-0 sm:backdrop-blur-none">

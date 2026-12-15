@@ -8,20 +8,24 @@ import type { CourseCard, EnrolmentView } from "@/lib/academy";
 export function CourseCardView({
   course,
   enrolment,
+  headingLevel = 3,
 }: {
   course: CourseCard;
   enrolment?: EnrolmentView;
+  /** 2 when the cards sit directly under the page's H1 (the course list), so the outline has no gap. */
+  headingLevel?: 2 | 3;
 }) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <article className="flex flex-col rounded-xl border border-border bg-card p-6 shadow-card">
       <p className="text-xs font-semibold uppercase tracking-wide text-primary">
         {course.category.name}
       </p>
-      <h3 className="mt-2 text-lg font-bold text-primary">
+      <Heading className="mt-2 text-lg font-bold text-primary">
         <Link to="/courses/$slug" params={{ slug: course.slug }} className="hover:underline">
           {course.title}
         </Link>
-      </h3>
+      </Heading>
       <p className="mt-2 flex-1 text-sm text-muted-foreground">{course.summary}</p>
       <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <li>{LEVEL_LABEL[course.level]}</li>

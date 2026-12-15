@@ -61,6 +61,34 @@ export function footerContact(contact: ContactDetails = CONTACT): string {
     .join(" · ");
 }
 
+/**
+ * MDL's own public profiles (docs/25, Sprint 14, L7). Empty until the accounts exist (F7): the footer and the
+ * Organization data name only what is set here.
+ */
+export const SOCIAL_PROFILES: {
+  youtube?: string;
+  linkedin?: string;
+  x?: string;
+  facebook?: string;
+} = {};
+
+const PROFILE_LABEL = {
+  youtube: "YouTube",
+  linkedin: "LinkedIn",
+  x: "X",
+  facebook: "Facebook",
+} as const;
+
+/** Only real https addresses are ever linked. */
+export function socialLinks(
+  profiles: typeof SOCIAL_PROFILES = SOCIAL_PROFILES,
+): { label: string; url: string }[] {
+  return (Object.keys(PROFILE_LABEL) as (keyof typeof PROFILE_LABEL)[]).flatMap((key) => {
+    const url = profiles[key]?.trim();
+    return url?.startsWith("https://") ? [{ label: PROFILE_LABEL[key], url }] : [];
+  });
+}
+
 /** A person or partner MDL may name publicly. */
 export interface TeamMember {
   name: string;

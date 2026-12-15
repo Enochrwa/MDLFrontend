@@ -1,3 +1,4 @@
+import { canonicalLinks } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHero } from "@/components/site/Layout";
 import { PRIVACY_NOTICE_VERSION } from "@/lib/api";
@@ -6,6 +7,7 @@ import { LEGAL, companyName, isApproved, legalSubtitle, registrationLine } from 
 
 export const Route = createFileRoute("/terms")({
   head: () => ({
+    links: canonicalLinks("/terms"),
     meta: [
       { title: "Terms of Service | Minds Digital Legacy" },
       {

@@ -51,3 +51,26 @@ export function formatFigure(f: Pick<Figure, "value" | "unit">): string {
       return nf.format(f.value);
   }
 }
+
+/** The public subset of the report (the API copies measured figures only). */
+export interface PublicImpact {
+  asOf: string;
+  sections: {
+    key: string;
+    title: string;
+    figures: {
+      key: string;
+      label: string;
+      value: number | null;
+      unit: "count" | "percent" | "rating" | "hours" | "rwf";
+      source: string;
+    }[];
+  }[];
+}
+
+/** A missing figure is never shown as zero. */
+export function publicFigureText(f: { value: number | null; unit: string }): string {
+  if (f.value === null) return "No data yet";
+  const n = f.value.toLocaleString("en-GB");
+  return f.unit === "percent" ? `${n}%` : f.unit === "rating" ? `${n} of 5` : n;
+}

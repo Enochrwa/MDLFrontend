@@ -5,7 +5,7 @@ import { LogOut, Menu, X } from "lucide-react";
 import wordmark from "@/assets/mdl-wordmark.png";
 import { Pattern } from "@/components/brand/Pattern";
 import { Button } from "@/components/ui/button";
-import { footerContact } from "@/lib/company";
+import { footerContact, socialLinks } from "@/lib/company";
 import { nav } from "@/lib/content";
 import { companyName, registrationLine } from "@/lib/legal";
 import { LanguageSwitch } from "@/lib/locale";
@@ -204,6 +204,16 @@ export function SiteFooter() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link to="/guides" className="hover:text-accent">
+                Guides
+              </Link>
+            </li>
+            <li>
+              <Link to="/impact" className="hover:text-accent">
+                Impact
+              </Link>
+            </li>
           </ul>
         </div>
         <div>
@@ -233,6 +243,17 @@ export function SiteFooter() {
         © {new Date().getFullYear()} {companyName()}.{" "}
         {registrationLine() ? `${registrationLine()}. ` : ""}
         {footerContact()}.{" "}
+        {socialLinks().map((p) => (
+          <a
+            key={p.url}
+            href={p.url}
+            target="_blank"
+            rel="noopener noreferrer me"
+            className="mr-2 underline hover:text-accent"
+          >
+            {p.label}
+          </a>
+        ))}
         <Link to="/privacy" className="underline hover:text-accent">
           Privacy notice
         </Link>

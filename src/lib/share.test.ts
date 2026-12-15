@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { CHANNELS, X_LIMIT, messageFor, shareHref, xLength } from "./share";
+import {
+  CHANNELS,
+  X_LIMIT,
+  courseShareLink,
+  linkedInCertificationUrl,
+  messageFor,
+  shareHref,
+  xLength,
+} from "./share";
 
+const URL_ = globalThis.URL;
 const URL = "https://mdl.example/r/ABCD2345";
 
 describe("share messages", () => {
@@ -12,8 +21,8 @@ describe("share messages", () => {
     );
   });
 
-  it("is honest that the link helps the sender, wherever there is room for it", () => {
-    for (const id of CHANNELS.map((c) => c.id).filter((c) => c !== "x"))
+  it("is honest that the link helps the sender, on every channel", () => {
+    for (const id of CHANNELS.map((c) => c.id))
       expect(messageFor(id, URL)).toContain("helps me unlock");
   });
 
@@ -47,5 +56,69 @@ describe("shareHref", () => {
       expect(href).not.toContain("<script>");
       expect(href).not.toContain(" ");
     }
+  });
+});
+
+describe("sharing a course or a certificate", () => {
+  const title = "Office and productivity";
+
+  it("says the link helps the sender only when it is their invite link", () => {
+    const own = courseShareLink("https://mdl.example", "a", {
+      enabled: true,
+      unlocked: false,
+      code: "ABCD2345",
+    });
+    expect(own).toEqual({ url: "https://mdl.example/r/ABCD2345?course=a", referral: true });
+    expect(messageFor("whatsapp", own.url, { kind: "course", title, referral: true })).toContain(
+      "helps me unlock",
+    );
+    for (const status of [
+      null,
+      { enabled: false, unlocked: false, code: "ABCD2345" },
+      { enabled: true, unlocked: true, code: "ABCD2345" },
+    ]) {
+      const plain = courseShareLink("https://mdl.example", "a", status);
+      expect(plain).toEqual({ url: "https://mdl.example/courses/a", referral: false });
+      expect(
+        messageFor("whatsapp", plain.url, { kind: "course", title, referral: false }),
+      ).not.toContain("unlock");
+    }
+  });
+
+  it("claims completion only after finishing", () => {
+    expect(messageFor("x", URL, { kind: "course", title, referral: false })).not.toMatch(
+      /I finished|I earned/,
+    );
+    expect(messageFor("x", URL, { kind: "finished", title, referral: false })).toContain(
+      "I finished",
+    );
+  });
+
+  it.each(["course", "finished"] as const)("a %s message fits in an X post", (kind) => {
+    const long = "A".repeat(80);
+    expect(
+      xLength(messageFor("x", URL, { kind, title: long, referral: true }), URL),
+    ).toBeLessThanOrEqual(X_LIMIT);
+  });
+
+  it("fills in LinkedIn's certification form, encoded", () => {
+    const url = new URL_(
+      linkedInCertificationUrl({
+        name: "Internet & Email",
+        organisation: "Minds Digital Legacy (MDL)",
+        issuedOn: "2026-03-09",
+        url: "https://mdl.example/certificate/abc",
+        id: "abc",
+      }),
+    );
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      startTask: "CERTIFICATION_NAME",
+      name: "Internet & Email",
+      organizationName: "Minds Digital Legacy (MDL)",
+      issueYear: "2026",
+      issueMonth: "3",
+      certUrl: "https://mdl.example/certificate/abc",
+      certId: "abc",
+    });
   });
 });

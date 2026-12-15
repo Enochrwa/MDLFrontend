@@ -1,3 +1,5 @@
+import { SITE } from "@/lib/seo";
+import { youtubeDescriptionLine } from "@/lib/share";
 import { useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -86,6 +88,34 @@ function CourseEditorPage() {
   return <Editor view={query.data} />;
 }
 
+/** Every course video's description should link back to its course page (docs/25, L7). */
+function VideoDescriptionCopy({ slug }: { slug: string }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const copy = async () => {
+    const line = youtubeDescriptionLine(`${SITE || window.location.origin}/courses/${slug}`);
+    try {
+      await navigator.clipboard.writeText(line);
+      setState("copied");
+    } catch {
+      setState("failed");
+    }
+  };
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      onClick={() => void copy()}
+      title="Paste it into each video on YouTube"
+    >
+      {state === "copied"
+        ? "Copied"
+        : state === "failed"
+          ? "Copy blocked by the browser"
+          : "Copy video description link"}
+    </Button>
+  );
+}
+
 function BackLink() {
   return (
     <Button asChild variant="ghost" size="sm" className="mb-3">
@@ -166,6 +196,7 @@ function Editor({ view }: { view: CourseView }) {
                   <Rocket aria-hidden /> Publish everything
                 </Button>
               )}
+            {course.status === "published" && <VideoDescriptionCopy slug={course.slug} />}
             {canWrite && course.status === "published" && (
               <Button
                 size="sm"

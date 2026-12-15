@@ -4,18 +4,28 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { authHead } from "@/components/auth/helpers";
-import { previewMeta } from "@/lib/seo";
+import { courseCard, previewMeta } from "@/lib/seo";
 import { looksLikeCode, normaliseCode, referralApi, rememberCode } from "@/lib/referrals";
 
+/** `?course=slug` from a shared course. Anything that is not a plain slug is dropped. */
+const courseParam = (value: unknown): string | undefined =>
+  typeof value === "string" && value.length <= 80 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)
+    ? value
+    : undefined;
+
 export const Route = createFileRoute("/r/$code")({
-  head: () => ({
+  validateSearch: (search: Record<string, unknown>): { course?: string } => {
+    const course = courseParam(search["course"]);
+    return course === undefined ? {} : { course };
+  },
+  head: ({ match }) => ({
     meta: [
       ...authHead("You have been invited")().meta,
       ...previewMeta({
         title: "You have been invited to learn",
         description:
           "Create a free account at Minds Digital Legacy and start with practical digital skills.",
-        card: "invite",
+        card: match.search.course ? courseCard(match.search.course) : "invite",
       }),
     ],
   }),
@@ -30,6 +40,7 @@ export const Route = createFileRoute("/r/$code")({
 function InviteLanding() {
   const { code: raw } = Route.useParams();
   const code = normaliseCode(raw);
+  const { course } = Route.useSearch();
   const valid = looksLikeCode(code);
 
   useEffect(() => {
@@ -69,7 +80,13 @@ function InviteLanding() {
           </Button>
         )}
         <Button asChild variant="outline">
-          <Link to="/courses">Browse courses first</Link>
+          {course ? (
+            <Link to="/courses/$slug" params={{ slug: course }}>
+              See the course your friend shared
+            </Link>
+          ) : (
+            <Link to="/courses">Browse courses first</Link>
+          )}
         </Button>
       </div>
     </AuthShell>
