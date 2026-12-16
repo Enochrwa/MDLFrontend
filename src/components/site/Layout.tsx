@@ -2,8 +2,8 @@ import { CookiePreferencesLink } from "@/components/site/CookiePreferences";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 import { LogOut, Menu, X } from "lucide-react";
-import wordmark from "@/assets/mdl-wordmark.png";
 import { Pattern } from "@/components/brand/Pattern";
+import { ResponsiveLogo } from "@/components/site/ResponsiveLogo";
 import { Button } from "@/components/ui/button";
 import { footerContact, socialLinks } from "@/lib/company";
 import { nav } from "@/lib/content";
@@ -12,18 +12,25 @@ import { LanguageSwitch } from "@/lib/locale";
 import { useLocale, useNavLabel } from "@/lib/locale-context";
 import { useSession, useSignOut } from "@/lib/session";
 
-export function Logo({ onDark = false }: { onDark?: boolean }) {
+/** `priority` is for the logo in the page header, which is on screen at the first paint; the footer one is not. */
+export function Logo({
+  onDark = false,
+  priority = false,
+}: {
+  onDark?: boolean;
+  priority?: boolean;
+}) {
   return (
     <Link to="/" className="group flex items-center gap-3" aria-label="Minds Digital Legacy home">
       {/* The navy "L" disappears on a dark background, so on dark the logo sits on a white plate. */}
       <span
         className={onDark ? "rounded-lg bg-white px-2.5 py-1.5 shadow-sm" : "flex items-center"}
       >
-        <img
-          src={wordmark}
+        <ResponsiveLogo
+          logo="wordmark"
           alt="MDL"
-          width={640}
-          height={227}
+          sizes="102px"
+          priority={priority}
           className="h-9 w-auto transition-transform duration-300 group-hover:scale-105"
         />
       </span>
@@ -121,7 +128,7 @@ export function SiteHeader() {
   return (
     <header className="print:hidden sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-md">
       <div className="container-mdl flex h-16 items-center justify-between gap-4">
-        <Logo />
+        <Logo priority />
         <nav className="hidden items-center gap-1 lg:flex">
           {nav.map((n) => (
             <Link

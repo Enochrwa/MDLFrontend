@@ -35,7 +35,10 @@ export function YouTubeFacade({ videoId, title }: { videoId: string; title: stri
             <img
               src={thumb}
               alt=""
+              width={480}
+              height={360}
               loading="lazy"
+              decoding="async"
               className="h-full w-full object-cover opacity-90"
             />
             <span className="absolute inset-0 grid place-items-center">

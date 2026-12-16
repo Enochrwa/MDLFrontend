@@ -96,7 +96,15 @@ function PhotoCard({ user }: { user: Profile }) {
           {src === null ? (
             <Initials name={user.displayName} />
           ) : (
-            <img src={src} alt="Your profile photo" className="h-full w-full object-cover" />
+            <img
+              src={src}
+              alt="Your profile photo"
+              width={80}
+              height={80}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
           )}
         </div>
         <div className="space-y-2">

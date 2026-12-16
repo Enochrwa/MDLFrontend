@@ -250,6 +250,8 @@ function YoutubeInput({
             alt=""
             width={160}
             height={90}
+            loading="lazy"
+            decoding="async"
             className="h-[90px] w-[160px] shrink-0 rounded-md object-cover"
             referrerPolicy="no-referrer"
           />

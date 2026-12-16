@@ -22,7 +22,15 @@ export function MemberAvatar({ profile, size = 56 }: { profile: PublicProfile; s
           {letters || "?"}
         </span>
       ) : (
-        <img src={src} alt="" className="h-full w-full object-cover" />
+        <img
+          src={src}
+          alt=""
+          width={size}
+          height={size}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover"
+        />
       )}
     </span>
   );

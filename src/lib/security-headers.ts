@@ -50,8 +50,9 @@ export function buildCsp(
   return [
     "default-src 'self'",
     ["script-src 'self'", ...(nonce ? [`'nonce-${nonce}'`] : []), ...turnstile].join(" "),
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com data:",
+    // Fonts are served from this site (docs/25, Sprint 15): no third-party stylesheet or font host is allowed.
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
     // The API serves profile photos, so its origin must be allowed when it is a separate one.
     ["img-src 'self' https://i.ytimg.com data:", ...api].join(" "),
     ["frame-src https://www.youtube-nocookie.com", ...turnstile].join(" "),

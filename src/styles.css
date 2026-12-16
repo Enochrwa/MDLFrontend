@@ -2,14 +2,101 @@
  * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
  * - Keep every @import in this top block, above @theme and the rest of the file. Install an
  *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
- *   build resolves @import from the filesystem. Load those with a <link> in the head() of
- *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ *   build resolves @import from the filesystem, and a third-party stylesheet blocks the first paint
+ *   and widens the Content Security Policy (docs/25, Sprint 15). Fonts are files in src/assets/fonts,
+ *   declared with @font-face below and named in the --font-* tokens in @theme inline.
  */
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+
+/*
+ * Self-hosted fonts (docs/25, Sprint 15, P1; ADR 0021). Latin subset, WOFF2, two weights per family, hashed
+ * and cached by the build like any other asset. Onest and Unbounded are SIL Open Font License 1.1 (licence
+ * files sit next to the fonts). Other weights map to the nearest one declared here: 500 uses the 400 face and
+ * 700 uses the 600 face of Onest; 500 uses the 600 face of Unbounded. `font-display: swap` shows text at once
+ * in the fallback face, and the fallback faces below are sized to match, so the swap does not move the page.
+ */
+@font-face {
+  font-family: "Onest";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/onest-latin-400.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Onest";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./assets/fonts/onest-latin-600.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./assets/fonts/unbounded-latin-600.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./assets/fonts/unbounded-latin-700.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+ * Fallback faces: a system font scaled to the width and line height of the web font, so the page does not
+ * shift when the web font arrives. Measured against Arial (Liberation Sans has the same metrics) on a
+ * lower-case English letter-frequency average. Best effort: a phone without Arial uses the next font in the
+ * family list and may still shift a little.
+ */
+@font-face {
+  font-family: "Onest Fallback";
+  font-weight: 400 500;
+  src: local("Arial"), local("Liberation Sans"), local("Helvetica Neue"), local("Roboto");
+  size-adjust: 106.3%;
+  ascent-override: 91.2%;
+  descent-override: 28.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Onest Fallback";
+  font-weight: 600 700;
+  src:
+    local("Arial Bold"), local("Liberation Sans Bold"), local("Helvetica Neue Bold"),
+    local("Roboto Bold");
+  size-adjust: 99.8%;
+  ascent-override: 97.2%;
+  descent-override: 30.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Unbounded Fallback";
+  font-weight: 500 700;
+  src:
+    local("Arial Bold"), local("Liberation Sans Bold"), local("Helvetica Neue Bold"),
+    local("Roboto Bold");
+  size-adjust: 132%;
+  ascent-override: 75.2%;
+  descent-override: 18.5%;
+  line-gap-override: 0%;
+}
 
 /*
  * Design system definition.
@@ -65,8 +152,10 @@
   --color-gold-bright: var(--gold-bright);
   --color-gold-text: var(--gold-text);
   --color-success: var(--success);
-  --font-sans: "Onest", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Unbounded", "Onest", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Onest", "Onest Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    "Unbounded", "Unbounded Fallback", "Onest", "Onest Fallback", ui-sans-serif, system-ui,
+    sans-serif;
   --color-rust: var(--rust);
   --color-paper: var(--paper);
   --shadow-card: var(--shadow-card);
@@ -278,9 +367,11 @@
   }
 }
 
+/* Starts at 0.6, not 0: Chrome ignores text at opacity 0, so a heading that fades in from nothing is not counted as
+   the largest contentful paint until the animation moves on, which on a slow phone is a second late (docs/25, Sprint 15). */
 @keyframes rise {
   from {
-    opacity: 0;
+    opacity: 0.6;
     transform: translateY(10px);
   }
   to {

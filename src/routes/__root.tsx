@@ -14,6 +14,7 @@ import { useEffect } from "react";
 import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { FIRST_PAINT_FONTS } from "@/lib/fonts";
 import { SiteHeader, SiteFooter } from "@/components/site/Layout";
 import { Toaster } from "@/components/ui/sonner";
 import { FeedbackWidget } from "@/components/site/FeedbackWidget";
@@ -101,18 +102,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
+      // The two faces every page paints first: body text and headings. The others load only when used.
+      // Fonts are fetched in anonymous CORS mode even from the same origin, so the preload needs `crossOrigin`.
+      ...FIRST_PAINT_FONTS.map((href) => ({
+        rel: "preload",
+        href,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous" as const,
+      })),
       {
         rel: "stylesheet",
         href: appCss,
       },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap",
-      },
     ],
     scripts: [{ children: HOLD_SUBMITS_UNTIL_READY }],
   }),

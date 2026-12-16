@@ -606,6 +606,7 @@ function LessonRow({
             width={128}
             height={72}
             loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="h-[72px] w-32 rounded-lg bg-muted object-cover"
           />

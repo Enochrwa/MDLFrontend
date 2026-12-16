@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { Pattern } from "@/components/brand/Pattern";
-import logo from "@/assets/mdl-logo-full.png";
+import { ResponsiveLogo } from "@/components/site/ResponsiveLogo";
 
 /**
  * Frame for every account screen. The left side is a living imigongo pattern that reacts to the
@@ -28,11 +28,11 @@ export function AuthShell({
         <Pattern interactive progress={progress} className="absolute inset-0" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden bg-gradient-to-t from-primary via-primary/90 to-transparent p-10 pt-28 text-primary-foreground lg:block">
           <span className="inline-block rounded-xl bg-white px-4 py-3 shadow-lg">
-            <img
-              src={logo}
+            {/* Shown from the large breakpoint up only; lazy, so a phone never downloads it. */}
+            <ResponsiveLogo
+              logo="full"
               alt="Minds Digital Legacy: Empowering Digital Skills, Simplifying Your Daily Work."
-              width={900}
-              height={377}
+              sizes="134px"
               className="h-14 w-auto"
             />
           </span>
