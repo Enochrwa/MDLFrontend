@@ -30,6 +30,38 @@ export const nav = [
   { to: "/careers", label: "Careers" },
 ] as const;
 
+/** The header menu (docs/26, S5): a label key, its English label and its pages. */
+export const navGroups = [
+  [
+    "learn",
+    "Learn",
+    [
+      ["/academy", "Academy"],
+      ["/courses", "Courses"],
+      ["/internships", "Internships"],
+      ["/guides", "Guides"],
+    ],
+  ],
+  [
+    "work",
+    "Work with us",
+    [
+      ["/services", "Services"],
+      ["/sectors", "Sectors"],
+      ["/corporate", "Corporate"],
+      ["/portfolio", "Portfolio"],
+    ],
+  ],
+  [
+    "/about",
+    "About",
+    [
+      ["/about", "About"],
+      ["/careers", "Careers"],
+    ],
+  ],
+] as const;
+
 export const pillars = [
   {
     icon: Code2,

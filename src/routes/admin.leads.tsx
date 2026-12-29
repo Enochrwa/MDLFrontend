@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Columns3, List } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,7 @@ import {
   useAdminAction,
   useAdminQuery,
 } from "@/lib/admin";
+import { useUrlFilters } from "@/lib/url-filters";
 import type { AdminUser, LeadList, LeadRow, LeadStatus, Page } from "@/lib/admin";
 
 export const Route = createFileRoute("/admin/leads")({ component: LeadsPage });
@@ -80,19 +81,32 @@ function useStaff(): Staffer[] {
 }
 
 function LeadsPage() {
-  const [filters, setFilters] = useState<Filters>(EMPTY);
+  // The overview links here with ?waiting=true.
+  const url = useUrlFilters();
+  const waiting = url.get("waiting", ["true"]);
+  // The Careers tab of the internships screen links here with ?kind=career_application.
+  const linkedKind = url.get("kind", LEAD_KINDS);
+  const [filters, setFilters] = useState<Filters>({ ...EMPTY, kind: linkedKind });
   const [view, setView] = useState<"table" | "board">("table");
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState<string | null>(null);
   const staff = useStaff();
   const canExport = useCan("export:data");
+  useEffect(() => {
+    if (linkedKind === "") return;
+    setFilters((f) => ({ ...f, kind: linkedKind }));
+    setPage(1);
+  }, [linkedKind]);
   const set = (patch: Partial<Filters>) => {
+    // Once another type is chosen, the address no longer says which one is shown.
+    if (patch.kind !== undefined && linkedKind !== "") url.set({ kind: "" });
     setFilters((f) => ({ ...f, ...patch }));
     setPage(1);
   };
   const pageSize = view === "board" ? 100 : 25;
   const query = useAdminQuery<LeadList>("/leads", {
     ...filters,
+    waiting,
     // The board shows all columns at once, so the status filter would hide whole columns.
     status: view === "board" ? "" : filters.status,
     from: filters.from,
@@ -139,6 +153,7 @@ function LeadsPage() {
                   from: filters.from,
                   to: filters.to,
                   q: filters.q,
+                  waiting,
                 }}
               />
             )}
@@ -176,8 +191,18 @@ function LeadsPage() {
         </button>
       </div>
 
+      {waiting && (
+        <p className="mb-3 text-sm">
+          Showing new leads waiting over 2 working days.{" "}
+          <button type="button" className="underline" onClick={() => url.set({ waiting: "" })}>
+            Show all
+          </button>
+        </p>
+      )}
+
       <FilterBar
         onReset={() => {
+          if (linkedKind !== "") url.set({ kind: "" });
           setFilters(EMPTY);
           setPage(1);
         }}

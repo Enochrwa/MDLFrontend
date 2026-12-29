@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { authHead } from "@/components/auth/helpers";
 import { AdminMetaContext } from "@/components/admin/meta";
 import { MfaSetup, MfaVerify, RecoveryCodesScreen } from "@/components/admin/MfaGate";
+import { UnsavedGuard } from "@/components/admin/UnsavedGuard";
 import { ErrorState, PageSkeleton } from "@/components/admin/ui";
 import { META_KEY, useAdminMeta } from "@/lib/admin";
 import type { AdminModule } from "@/lib/admin";
@@ -93,8 +94,9 @@ function AdminLayout() {
 
   return (
     <AdminMetaContext.Provider value={data}>
+      <UnsavedGuard />
       <div className="container-mdl grid gap-6 py-6 md:grid-cols-[14rem_1fr]">
-        <aside className="md:sticky md:top-20 md:self-start">
+        <aside className="min-w-0 md:sticky md:top-20 md:self-start">
           <nav aria-label="Admin sections" className="space-y-4">
             {groupModules(data.modules).map(([group, modules]) => (
               <div key={group}>

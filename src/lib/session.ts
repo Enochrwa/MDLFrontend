@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { api } from "./api";
 import type { Profile } from "./api";
 import { KEYS as OAUTH_KEYS } from "./oauth";
+import { wipeOffline } from "./offline-flag";
 
 export type Session =
   { status: "loading" } | { status: "anonymous" } | { status: "authenticated"; user: Profile };
@@ -24,7 +25,11 @@ export function useSession(): Session {
     queryFn: async (): Promise<Profile | null> => {
       const result = await api.users.me();
       if (result.ok) return result.data.user;
-      if (result.reason === "unauthenticated") return null;
+      if (result.reason === "unauthenticated") {
+        // The server says nobody is signed in: saved lessons must not outlive the session.
+        wipeOffline();
+        return null;
+      }
       throw new Error(result.reason);
     },
   });
@@ -48,6 +53,7 @@ const isPublicQuery = (key: readonly unknown[]): boolean =>
  * reload could briefly see the previous person's cached data.
  */
 export function forgetPerson(client: QueryClient): void {
+  wipeOffline();
   client.removeQueries({
     predicate: (q) => q.queryKey[0] !== ME_KEY[0] && !isPublicQuery(q.queryKey),
   });

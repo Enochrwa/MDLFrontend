@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ExportButton } from "@/components/admin/ExportButton";
 import { useCan } from "@/components/admin/meta";
@@ -10,10 +9,12 @@ import {
   PageHeader,
   Pagination,
   Panel,
+  SearchInput,
   SelectFilter,
   StatusBadge,
 } from "@/components/admin/ui";
 import { ENROLMENT_STATUSES, formatDate, humanize, personLabel, useAdminQuery } from "@/lib/admin";
+import { useUrlFilters } from "@/lib/url-filters";
 import type { CourseRow, EnrolmentRow, Page } from "@/lib/admin";
 
 export const Route = createFileRoute("/admin/enrolments")({ component: EnrolmentsPage });
@@ -23,30 +24,24 @@ const PAGE_SIZE = 25;
 function EnrolmentsPage() {
   const canExport = useCan("export:data");
   const canCourses = useCan("courses:read");
-  const [courseId, setCourseId] = useState("");
-  const [status, setStatus] = useState("");
-  const [accessState, setAccessState] = useState("");
-  const [page, setPage] = useState(1);
+  const { get, set, page, setPage } = useUrlFilters();
+  const q = get("q");
+  const courseId = get("courseId");
+  const status = get("status", ENROLMENT_STATUSES);
+  const accessState = get("accessState", ["unlocked", "locked"]);
 
   const courses = useAdminQuery<Page<CourseRow>>("/courses", { pageSize: 100 }, canCourses);
   const query = useAdminQuery<Page<EnrolmentRow>>("/enrolments", {
     courseId,
     status,
     accessState,
+    q,
     page,
     pageSize: PAGE_SIZE,
   });
-  const filtered = courseId !== "" || status !== "" || accessState !== "";
-  const reset = () => {
-    setCourseId("");
-    setStatus("");
-    setAccessState("");
-    setPage(1);
-  };
-  const change = (set: (v: string) => void) => (v: string) => {
-    set(v);
-    setPage(1);
-  };
+  const filtered = q + courseId + status + accessState !== "";
+  const reset = () => set({ q: "", courseId: "", status: "", accessState: "" });
+  const change = (key: string) => (v: string) => set({ [key]: v });
 
   return (
     <>
@@ -74,7 +69,7 @@ function EnrolmentsPage() {
                   <button
                     type="button"
                     className="text-left font-medium text-primary hover:underline"
-                    onClick={() => change(setCourseId)(c.id)}
+                    onClick={() => set({ courseId: c.id })}
                     aria-pressed={courseId === c.id}
                   >
                     {c.title}
@@ -92,23 +87,24 @@ function EnrolmentsPage() {
       )}
 
       <FilterBar onReset={reset} active={filtered}>
+        <SearchInput value={q} label="Learner or course starts with" onSearch={change("q")} />
         <SelectFilter
           label="Course"
           value={courseId}
-          onChange={change(setCourseId)}
+          onChange={change("courseId")}
           allLabel="All courses"
           options={(courses.data?.items ?? []).map((c) => ({ value: c.id, label: c.title }))}
         />
         <SelectFilter
           label="Progress"
           value={status}
-          onChange={change(setStatus)}
+          onChange={change("status")}
           options={ENROLMENT_STATUSES}
         />
         <SelectFilter
           label="Access"
           value={accessState}
-          onChange={change(setAccessState)}
+          onChange={change("accessState")}
           options={["unlocked", "locked"]}
         />
       </FilterBar>
@@ -127,7 +123,7 @@ function EnrolmentsPage() {
                 title="No enrolments match"
                 text={
                   filtered
-                    ? "Try clearing a filter."
+                    ? "Try another search or clear a filter."
                     : "Enrolments appear when learners join a course."
                 }
               />

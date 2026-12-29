@@ -313,6 +313,12 @@ export function SearchInput({
   placeholder?: string;
 }) {
   const [draft, setDraft] = useState(value);
+  // The back button and "Reset filters" change the value from outside.
+  const [seen, setSeen] = useState(value);
+  if (seen !== value) {
+    setSeen(value);
+    setDraft(value);
+  }
   return (
     <form
       role="search"
@@ -425,18 +431,21 @@ export function Pagination({
   pageSize,
   total,
   onPage,
+  label = "Pagination",
 }: {
   page: number;
   pageSize: number;
   total: number;
   onPage: (page: number) => void;
+  /** Name it when a screen has two pagers, so they can be told apart. */
+  label?: string;
 }) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
   return (
     <nav
-      aria-label="Pagination"
+      aria-label={label}
       className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm"
     >
       <p className="text-muted-foreground" aria-live="polite">

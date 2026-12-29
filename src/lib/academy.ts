@@ -79,6 +79,8 @@ export interface QuizState {
   attemptsLeft: number;
   passed: boolean;
   bestScorePercent?: number;
+  /** Set while an extra try has been given but is not open yet. */
+  retryOpensAt?: string;
   last?: AttemptResult;
   /** Only present after a pass or the final attempt. */
   review?: { questionId: string; correctOptionIds: string[]; explanation?: string }[];
@@ -112,6 +114,12 @@ export interface Lesson extends OutlineLesson {
   progress?: { status: "in_progress" | "completed"; positionSec?: number; completedAt?: string };
 }
 
+export interface AttentionItem {
+  type: "revision" | "locked_quiz";
+  course: { slug: string; title: string };
+  lesson: { slug: string; title: string };
+}
+
 export interface EnrolmentView {
   status: "active" | "completed" | "withdrawn";
   access: { state: "locked" | "unlocked"; via?: string };
@@ -138,7 +146,21 @@ export function relatedCourses(
   return [...sameTopic, ...rest].slice(0, limit);
 }
 
+export type LessonAnswer = "yes" | "no" | "stuck";
+export type LessonFeedback = { answer: LessonAnswer; note?: string };
+
 export const academyApi = {
+  lessonFeedback: (slug: string, lessonSlug: string) =>
+    request<{ feedback: LessonFeedback | null }>(
+      "GET",
+      `/courses/${slug}/lessons/${lessonSlug}/feedback`,
+    ),
+  saveLessonFeedback: (slug: string, lessonSlug: string, body: LessonFeedback) =>
+    request<{ feedback: LessonFeedback }>(
+      "PUT",
+      `/courses/${slug}/lessons/${lessonSlug}/feedback`,
+      body,
+    ),
   catalogue: (query: { category?: string; level?: Level } = {}) => {
     const params = new URLSearchParams();
     if (query.category) params.set("category", query.category);
@@ -180,7 +202,20 @@ export const academyApi = {
       body,
     ),
   learning: () =>
-    request<{ items: { course: CourseCard; enrolment: EnrolmentView }[] }>("GET", "/learning"),
+    request<{
+      items: { course: CourseCard; enrolment: EnrolmentView }[];
+      /** Work that is waiting on the learner. An older API does not send it. */
+      attention?: AttentionItem[];
+    }>("GET", "/learning"),
+  /** Where the learner is in an uploaded video. `keepalive` lets the last save finish as the page closes. */
+  savePosition: (slug: string, lessonSlug: string, positionSec: number, keepalive = false) =>
+    request<{ enrolment: EnrolmentView }>(
+      "PUT",
+      `/courses/${slug}/lessons/${lessonSlug}/progress`,
+      { positionSec },
+      undefined,
+      { keepalive },
+    ),
 };
 
 export function formatDuration(totalSec: number): string {

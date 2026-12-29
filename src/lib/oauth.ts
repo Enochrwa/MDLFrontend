@@ -97,9 +97,10 @@ export const oauthApi = {
 };
 
 /** Providers switched on in this deployment. Empty while loading or if the API cannot be reached. */
-export function useProviders(): EnabledProvider[] {
+export function useProviders(initial?: EnabledProvider[]): EnabledProvider[] {
   const query = useQuery({
     queryKey: KEYS.providers,
+    ...(initial ? { initialData: initial } : {}),
     enabled: typeof window !== "undefined",
     staleTime: 5 * 60_000,
     retry: false,

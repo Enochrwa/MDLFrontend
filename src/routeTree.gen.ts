@@ -25,6 +25,7 @@ import { Route as IndexnowKeyDottxtRouteImport } from './routes/indexnow-key[.]t
 import { Route as InviteRouteImport } from './routes/invite'
 import { Route as LearningRouteImport } from './routes/learning'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as NoticesRouteImport } from './routes/notices'
 import { Route as OrganisationRouteImport } from './routes/organisation'
 import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -32,6 +33,7 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResendVerificationRouteImport } from './routes/resend-verification'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SearchRouteImport } from './routes/search'
 import { Route as SectorsRouteImport } from './routes/sectors'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -165,6 +167,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NoticesRoute = NoticesRouteImport.update({
+  id: '/notices',
+  path: '/notices',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OrganisationRoute = OrganisationRouteImport.update({
   id: '/organisation',
   path: '/organisation',
@@ -198,6 +205,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SectorsRoute = SectorsRouteImport.update({
@@ -481,6 +493,7 @@ export interface FileRoutesByFullPath {
   '/invite': typeof InviteRoute
   '/learning': typeof LearningRoute
   '/login': typeof LoginRoute
+  '/notices': typeof NoticesRoute
   '/organisation': typeof OrganisationRouteWithChildren
   '/partners': typeof PartnersRoute
   '/privacy': typeof PrivacyRoute
@@ -488,6 +501,7 @@ export interface FileRoutesByFullPath {
   '/resend-verification': typeof ResendVerificationRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/search': typeof SearchRoute
   '/sectors': typeof SectorsRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -557,6 +571,7 @@ export interface FileRoutesByTo {
   '/invite': typeof InviteRoute
   '/learning': typeof LearningRoute
   '/login': typeof LoginRoute
+  '/notices': typeof NoticesRoute
   '/organisation': typeof OrganisationRouteWithChildren
   '/partners': typeof PartnersRoute
   '/privacy': typeof PrivacyRoute
@@ -564,6 +579,7 @@ export interface FileRoutesByTo {
   '/resend-verification': typeof ResendVerificationRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/search': typeof SearchRoute
   '/sectors': typeof SectorsRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -635,6 +651,7 @@ export interface FileRoutesById {
   '/invite': typeof InviteRoute
   '/learning': typeof LearningRoute
   '/login': typeof LoginRoute
+  '/notices': typeof NoticesRoute
   '/organisation': typeof OrganisationRouteWithChildren
   '/partners': typeof PartnersRoute
   '/privacy': typeof PrivacyRoute
@@ -642,6 +659,7 @@ export interface FileRoutesById {
   '/resend-verification': typeof ResendVerificationRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/search': typeof SearchRoute
   '/sectors': typeof SectorsRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -714,6 +732,7 @@ export interface FileRouteTypes {
     | '/invite'
     | '/learning'
     | '/login'
+    | '/notices'
     | '/organisation'
     | '/partners'
     | '/privacy'
@@ -721,6 +740,7 @@ export interface FileRouteTypes {
     | '/resend-verification'
     | '/reset-password'
     | '/robots.txt'
+    | '/search'
     | '/sectors'
     | '/services'
     | '/sitemap.xml'
@@ -790,6 +810,7 @@ export interface FileRouteTypes {
     | '/invite'
     | '/learning'
     | '/login'
+    | '/notices'
     | '/organisation'
     | '/partners'
     | '/privacy'
@@ -797,6 +818,7 @@ export interface FileRouteTypes {
     | '/resend-verification'
     | '/reset-password'
     | '/robots.txt'
+    | '/search'
     | '/sectors'
     | '/services'
     | '/sitemap.xml'
@@ -867,6 +889,7 @@ export interface FileRouteTypes {
     | '/invite'
     | '/learning'
     | '/login'
+    | '/notices'
     | '/organisation'
     | '/partners'
     | '/privacy'
@@ -874,6 +897,7 @@ export interface FileRouteTypes {
     | '/resend-verification'
     | '/reset-password'
     | '/robots.txt'
+    | '/search'
     | '/sectors'
     | '/services'
     | '/sitemap.xml'
@@ -945,6 +969,7 @@ export interface RootRouteChildren {
   InviteRoute: typeof InviteRoute
   LearningRoute: typeof LearningRoute
   LoginRoute: typeof LoginRoute
+  NoticesRoute: typeof NoticesRoute
   OrganisationRoute: typeof OrganisationRouteWithChildren
   PartnersRoute: typeof PartnersRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -952,6 +977,7 @@ export interface RootRouteChildren {
   ResendVerificationRoute: typeof ResendVerificationRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SearchRoute: typeof SearchRoute
   SectorsRoute: typeof SectorsRoute
   ServicesRoute: typeof ServicesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -1093,6 +1119,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/notices': {
+      id: '/notices'
+      path: '/notices'
+      fullPath: '/notices'
+      preLoaderRoute: typeof NoticesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/organisation': {
       id: '/organisation'
       path: '/organisation'
@@ -1140,6 +1173,13 @@ declare module '@tanstack/react-router' {
       path: '/robots.txt'
       fullPath: '/robots.txt'
       preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sectors': {
@@ -1598,6 +1638,7 @@ const rootRouteChildren: RootRouteChildren = {
   InviteRoute: InviteRoute,
   LearningRoute: LearningRoute,
   LoginRoute: LoginRoute,
+  NoticesRoute: NoticesRoute,
   OrganisationRoute: OrganisationRouteWithChildren,
   PartnersRoute: PartnersRoute,
   PrivacyRoute: PrivacyRoute,
@@ -1605,6 +1646,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResendVerificationRoute: ResendVerificationRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
+  SearchRoute: SearchRoute,
   SectorsRoute: SectorsRoute,
   ServicesRoute: ServicesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

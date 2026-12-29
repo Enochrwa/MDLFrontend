@@ -10,6 +10,7 @@ import {
   PageHeader,
   PageSkeleton,
   Pagination,
+  SearchInput,
   SelectFilter,
   Stat,
   StatusBadge,
@@ -25,6 +26,7 @@ import {
   useAdminAction,
   useAdminQuery,
 } from "@/lib/admin";
+import { useUrlFilters } from "@/lib/url-filters";
 import type { FeedbackList, FeedbackRow, FeedbackStatus } from "@/lib/admin";
 
 export const Route = createFileRoute("/admin/feedback")({ component: FeedbackPage });
@@ -36,12 +38,14 @@ const TONE: Record<FeedbackStatus, "info" | "muted" | "good"> = {
 };
 
 function FeedbackPage() {
-  const [status, setStatus] = useState("");
-  const [category, setCategory] = useState("");
-  const [page, setPage] = useState(1);
+  const { get, set, page, setPage } = useUrlFilters();
+  const q = get("q");
+  const status = get("status", FEEDBACK_STATUSES);
+  const category = get("category", FEEDBACK_CATEGORIES);
   const query = useAdminQuery<FeedbackList>("/feedback", {
     status: status || undefined,
     category: category || undefined,
+    q,
     page,
     pageSize: 15,
   });
@@ -52,70 +56,67 @@ function FeedbackPage() {
         title="Feedback"
         description="What learners tell us from inside the product. Read it daily during the pilot, answer by email when it needs an answer, and mark what you have dealt with."
       />
-      {query.isPending ? (
-        <PageSkeleton />
-      ) : query.isError ? (
-        <ErrorState error={query.error} onRetry={() => void query.refetch()} />
-      ) : (
-        <div className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-4">
-            <Stat label="All messages" value={query.data.summary.total} />
-            <Stat
-              label="Not read yet"
-              value={query.data.summary.byStatus.new}
-              tone={query.data.summary.byStatus.new > 0 ? "warn" : undefined}
-            />
-            <Stat label="Resolved" value={query.data.summary.byStatus.resolved} />
-            <Stat
-              label="Average rating"
-              value={query.data.summary.ratingAverage ?? "—"}
-              hint={`${String(query.data.summary.ratingCount)} ratings`}
-            />
-          </div>
-          <FilterBar
-            active={status !== "" || category !== ""}
-            onReset={() => {
-              setStatus("");
-              setCategory("");
-              setPage(1);
-            }}
-          >
-            <SelectFilter
-              label="Status"
-              value={status}
-              options={FEEDBACK_STATUSES}
-              onChange={(v) => {
-                setStatus(v);
-                setPage(1);
-              }}
-            />
-            <SelectFilter
-              label="Kind"
-              value={category}
-              options={FEEDBACK_CATEGORIES}
-              onChange={(v) => {
-                setCategory(v);
-                setPage(1);
-              }}
-            />
-          </FilterBar>
-          {query.data.items.length === 0 ? (
-            <div className="rounded-xl border border-border bg-card">
-              <EmptyState
-                title="No feedback here"
-                text="Learners can send feedback from the button at the bottom of every page once they are signed in."
+      <div className="space-y-4">
+        <FilterBar
+          active={q + status + category !== ""}
+          onReset={() => set({ q: "", status: "", category: "" })}
+        >
+          <SearchInput
+            value={q}
+            label="Sender or /page starts with"
+            onSearch={(v) => set({ q: v })}
+          />
+          <SelectFilter
+            label="Status"
+            value={status}
+            options={FEEDBACK_STATUSES}
+            onChange={(v) => set({ status: v })}
+          />
+          <SelectFilter
+            label="Kind"
+            value={category}
+            options={FEEDBACK_CATEGORIES}
+            onChange={(v) => set({ category: v })}
+          />
+        </FilterBar>
+        {query.isPending ? (
+          <PageSkeleton />
+        ) : query.isError ? (
+          <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+        ) : (
+          <>
+            <div className="grid gap-3 sm:grid-cols-4">
+              <Stat label="All messages" value={query.data.summary.total} />
+              <Stat
+                label="Not read yet"
+                value={query.data.summary.byStatus.new}
+                tone={query.data.summary.byStatus.new > 0 ? "warn" : undefined}
+              />
+              <Stat label="Resolved" value={query.data.summary.byStatus.resolved} />
+              <Stat
+                label="Average rating"
+                value={query.data.summary.ratingAverage ?? "—"}
+                hint={`${String(query.data.summary.ratingCount)} ratings`}
               />
             </div>
-          ) : (
-            <ul className="space-y-3">
-              {query.data.items.map((f) => (
-                <FeedbackCard key={`${f.id}:${f.status}`} item={f} />
-              ))}
-            </ul>
-          )}
-          <Pagination page={page} pageSize={15} total={query.data.total} onPage={setPage} />
-        </div>
-      )}
+            {query.data.items.length === 0 ? (
+              <div className="rounded-xl border border-border bg-card">
+                <EmptyState
+                  title={q + status + category ? "No feedback matches" : "No feedback here"}
+                  text="Learners can send feedback from the button at the bottom of every page once they are signed in."
+                />
+              </div>
+            ) : (
+              <ul className="space-y-3">
+                {query.data.items.map((f) => (
+                  <FeedbackCard key={`${f.id}:${f.status}`} item={f} />
+                ))}
+              </ul>
+            )}
+            <Pagination page={page} pageSize={15} total={query.data.total} onPage={setPage} />
+          </>
+        )}
+      </div>
     </>
   );
 }

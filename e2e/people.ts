@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import type { Browser, Page } from "@playwright/test";
+import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { fillAboutYouAndConsent, gotoReady } from "./ready";
 import { DEV_ADMIN, totpNow } from "./totp";
@@ -27,8 +27,25 @@ export async function signIn(page: Page, email: string, password = PASSWORD): Pr
   await expect(page).toHaveURL(/\/account/);
 }
 
-/** An authenticator code works only once, so wait for the next 30 second window if this one is used up. */
+/** The verified admin session, kept for the tests that follow in the same worker. */
+let adminCookies: Awaited<ReturnType<BrowserContext["cookies"]>> = [];
+
+/**
+ * Signs the admin in once and reuses that session. The API allows only 20 two-step checks in 15 minutes, and the
+ * whole suite runs against one server, so signing in again for every test runs out. An authenticator code also
+ * works only once, so wait for the next 30 second window if this one is used up.
+ */
 export async function adminSignIn(page: Page): Promise<void> {
+  if (adminCookies.length > 0) {
+    await page.context().addCookies(adminCookies);
+    // Ask the API whether the session is still verified, instead of guessing from what the screen draws.
+    const still = await page.request.get("http://127.0.0.1:4000/api/v1/admin/overview");
+    if (still.ok()) {
+      await gotoReady(page, "/admin");
+      return;
+    }
+    await page.context().clearCookies();
+  }
   await signIn(page, DEV_ADMIN.email, DEV_ADMIN.password);
   await gotoReady(page, "/admin");
   const heading = page.getByRole("heading", { name: "Confirm it is you" });
@@ -38,12 +55,14 @@ export async function adminSignIn(page: Page): Promise<void> {
     await page.getByRole("button", { name: "Verify" }).click();
     try {
       await expect(heading).toBeHidden({ timeout: 4_000 });
+      adminCookies = await page.context().cookies();
       return;
     } catch {
       await page.waitForTimeout(30_000 - (Date.now() % 30_000) + 500);
     }
   }
   await expect(heading).toBeHidden();
+  adminCookies = await page.context().cookies();
 }
 
 /** The token from the newest email of this kind that the dev API "sent" to the address. */
@@ -93,6 +112,17 @@ export async function verifyEmail(page: Page, email: string): Promise<void> {
 
 /** No serious or critical accessibility violations on what is on screen now. */
 export async function expectAccessible(page: Page): Promise<void> {
+  // Colours fade when the theme or the pointer changes; a check made halfway through reports colours nobody keeps.
+  await page.evaluate(async () => {
+    // Two frames, so a change just made (a media query listener, a hover) has started its transition.
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    await Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a instanceof CSSTransition)
+        .map((a) => a.finished.catch(() => undefined)),
+    );
+  });
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();

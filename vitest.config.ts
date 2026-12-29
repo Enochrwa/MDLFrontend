@@ -5,6 +5,10 @@ import path from "node:path";
 export default defineConfig({
   plugins: [react()],
   test: {
+    // Node 25+ has its own `localStorage` global, which hides the one the test DOM provides.
+    execArgv: process.allowedNodeEnvironmentFlags.has("--experimental-webstorage")
+      ? ["--no-experimental-webstorage"]
+      : [],
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test/setup.ts"],

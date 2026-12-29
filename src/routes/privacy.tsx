@@ -75,6 +75,25 @@ export const Route = createFileRoute("/privacy")({
           <ul className="mt-2 list-disc space-y-1 pl-6">
             <li>Contact forms: your name, email, phone and message, to answer you.</li>
             <li>
+              Internship applications: messages between you and our team, and a CV if you attach
+              one. Staff who review applications can read them. They are kept with your application,
+              included in your data export and deleted when your account is deleted. You can remove
+              your CV at any time.
+            </li>
+            <li>
+              While reviewing internship applications, staff may record scores, short tags and who
+              is reviewing. These are seen by staff only and deleted with your account.
+            </li>
+            <li>
+              When you send one of those forms, we email a short, fixed confirmation to the address
+              given. To stop the form being used to flood someone, we keep a scrambled count of
+              confirmations per address for 24 hours.
+            </li>
+            <li>
+              Staff who handle enquiries get a daily email with the number of new ones, without your
+              details. Their on/off choice is kept with their account.
+            </li>
+            <li>
               Course and internship interest: the above plus your age group and, if you are under
               16, a parent or guardian contact, so a guardian can give consent.
             </li>
@@ -87,6 +106,23 @@ export const Route = createFileRoute("/privacy")({
               skills, interests, language, time zone and a profile photo. You decide who can see
               each one from your account&apos;s privacy settings; email and phone are private unless
               you say otherwise.
+            </li>
+            <li>
+              Learning records: your lessons, quiz attempts, assignments and certificates. If a
+              staff member gives you another quiz attempt, we keep the reason they wrote.
+            </li>
+            <li>
+              Notices: a short line in your account when your work is reviewed, your application
+              changes, you get another quiz attempt or a certificate. Each is deleted after 90 days,
+              or with your account. You can switch them off under Privacy in your account.
+            </li>
+            <li>
+              Colour theme: your light or dark choice is remembered in your own browser. It is not
+              sent to us.
+            </li>
+            <li>
+              Where you stopped in an uploaded video, so it can start there next time. It is part of
+              your lesson progress.
             </li>
             <li>
               Pilot invitations: during our first small group, the name and email address a team
@@ -141,6 +177,16 @@ export const Route = createFileRoute("/privacy")({
             <li>
               Security records: a shortened network address and the time of sign-ins and account
               changes, to detect abuse.
+            </li>
+            <li>
+              “Was this lesson helpful?”: your answer and any note, one per lesson, to improve the
+              course. Your course team sees it without your name. It is in your data export and is
+              deleted with your account.
+            </li>
+            <li>
+              Lessons you save for offline reading are stored on your device only, as text. They are
+              removed when you sign out, delete your account or lose access, and after 30 days
+              without a check. The site keeps no record of what you saved.
             </li>
           </ul>
         </div>

@@ -48,6 +48,7 @@ import {
   toQuestions,
 } from "@/lib/internships";
 import { POSTING_TEMPLATES, dayFromNow } from "@/lib/internship-templates";
+import { criteriaFrom } from "@/lib/selection";
 import { QuestionEditor } from "@/components/internships/QuestionEditor";
 import type {
   AdminPosting,
@@ -85,6 +86,8 @@ interface FormState {
   perks: string;
   startsOn: string;
   questions: QuestionDraft[];
+  criteria: string;
+  criteriaWas: AdminPosting["criteria"];
 }
 
 const EMPTY: FormState = {
@@ -111,6 +114,8 @@ const EMPTY: FormState = {
   perks: "",
   startsOn: "",
   questions: [],
+  criteria: "",
+  criteriaWas: [],
 };
 
 const fromPosting = (p: AdminPosting): FormState => ({
@@ -137,6 +142,8 @@ const fromPosting = (p: AdminPosting): FormState => ({
   perks: p.perks.join("\n"),
   startsOn: dayInput(p.startsOn),
   questions: p.screeningQuestions.map(toDraft),
+  criteria: p.criteria.map((c) => c.label).join("\n"),
+  criteriaWas: p.criteria,
 });
 
 /** `editing` sends an emptied date as null so the server removes it; a new posting simply leaves it out. */
@@ -168,6 +175,7 @@ function toBody(f: FormState, editing: boolean): Record<string, unknown> {
     perks: parseLines(f.perks),
     startsOn: startOfDayIso(f.startsOn) ?? none,
     screeningQuestions: toQuestions(f.questions),
+    criteria: criteriaFrom(f.criteria, f.criteriaWas),
   };
 }
 
@@ -451,6 +459,18 @@ function PostingForm({
       </Field>
 
       <QuestionEditor questions={f.questions} onChange={(q) => set("questions", q)} />
+
+      <Field
+        label="Scoring criteria (optional, staff only)"
+        hint="One per line, up to 8. Every reviewer scores each from 1 to 5."
+        className="sm:col-span-2"
+      >
+        <textarea
+          className={`${inputCls} min-h-20`}
+          value={f.criteria}
+          onChange={(e) => set("criteria", e.target.value)}
+        />
+      </Field>
 
       <fieldset className="sm:col-span-2">
         <legend className="text-sm font-medium">Supervisors</legend>

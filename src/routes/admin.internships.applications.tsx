@@ -10,9 +10,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { InterviewSection } from "@/components/admin/InterviewSection";
+import { ApplicationThread } from "@/components/internships/ApplicationThread";
+import { SelectionPanel } from "@/components/admin/SelectionPanel";
+import type { Reviewer } from "@/components/admin/SelectionPanel";
+import { BulkOrganise, PostingFunnel, SavedViews } from "@/components/admin/SelectionTools";
 import { InternshipsTabs } from "@/components/admin/InternshipsTabs";
 import { useCan } from "@/components/admin/meta";
 import {
+  ConfirmDialog,
   DataTable,
   EmptyState,
   ErrorState,
@@ -22,6 +28,7 @@ import {
   PageHeader,
   Pagination,
   PageSkeleton,
+  SearchInput,
   SelectFilter,
   StatusBadge,
   inputCls,
@@ -41,6 +48,8 @@ import {
   STAFF_ACTION_LABEL,
   STAFF_NEXT,
 } from "@/lib/internships";
+import { useUnsavedChanges } from "@/lib/unsaved";
+import { useUrlFilters } from "@/lib/url-filters";
 import type { AdminApplication, AdminPlacement, AdminPosting } from "@/lib/internships";
 
 export const Route = createFileRoute("/admin/internships/applications")({
@@ -53,7 +62,18 @@ type Detail = {
   placement: AdminPlacement | null;
 };
 
-function ReviewDialog({ id, onClose }: { id: string; onClose: () => void }) {
+function ReviewDialog({
+  id,
+  onClose,
+  onStep,
+  ids,
+}: {
+  id: string;
+  onClose: () => void;
+  onStep: (id: string) => void;
+  /** The rows on screen, in order, for moving to the next or previous one. */
+  ids: string[];
+}) {
   const canReview = useCan("internships:review");
   const canPlace = useCan("internships:place");
   const { run, busy } = useAdminAction();
@@ -70,9 +90,19 @@ function ReviewDialog({ id, onClose }: { id: string; onClose: () => void }) {
   const [noteText, setNoteText] = useState("");
   const [score, setScore] = useState("");
   const [supervisorId, setSupervisorId] = useState("");
+  const [interviewDirty, setInterviewDirty] = useState(false);
+  const [replyDirty, setReplyDirty] = useState(false);
+  const [selectionDirty, setSelectionDirty] = useState(false);
+  const [discarding, setDiscarding] = useState(false);
+  const typed = (message + note + noteText).trim() !== "";
+  useUnsavedChanges(typed || selectionDirty);
+  const close = () =>
+    typed || interviewDirty || replyDirty || selectionDirty ? setDiscarding(true) : onClose();
   const [startsOn, setStartsOn] = useState("");
   const [endsOn, setEndsOn] = useState("");
 
+  const at = ids.indexOf(id);
+  const dirty = typed || interviewDirty || replyDirty || selectionDirty;
   const base = `/internships/applications/${id}`;
   const refresh = ["/internships"];
 
@@ -127,12 +157,32 @@ function ReviewDialog({ id, onClose }: { id: string; onClose: () => void }) {
   const allowedSupervisors = posting.data?.posting.supervisors ?? [];
 
   return (
-    <Dialog open onOpenChange={(o) => !busy && !o && onClose()}>
+    <Dialog open onOpenChange={(o) => !busy && !o && close()}>
       <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{a?.applicant?.displayName ?? "Application"}</DialogTitle>
           <DialogDescription>{a?.postingTitle}</DialogDescription>
         </DialogHeader>
+
+        <div className="flex items-center gap-2 text-sm">
+          {[
+            { label: "Previous", to: ids[at - 1] },
+            { label: "Next", to: at < 0 ? undefined : ids[at + 1] },
+          ].map((s) => (
+            <Button
+              key={s.label}
+              size="sm"
+              variant="outline"
+              disabled={s.to === undefined || dirty || busy}
+              onClick={() => s.to !== undefined && onStep(s.to)}
+            >
+              {s.label}
+            </Button>
+          ))}
+          {dirty && (
+            <span className="text-muted-foreground">Save or clear your text to move on.</span>
+          )}
+        </div>
 
         {detail.isPending && <PageSkeleton rows={4} />}
         {detail.isError && (
@@ -247,6 +297,8 @@ function ReviewDialog({ id, onClose }: { id: string; onClose: () => void }) {
               </section>
             )}
 
+            <SelectionPanel application={a} canReview={canReview} onDirty={setSelectionDirty} />
+
             {canReview && STAFF_NEXT[a.status].length > 0 && (
               <section className="rounded-md border border-border p-3">
                 <h3 className="font-semibold">Move this application</h3>
@@ -289,6 +341,16 @@ function ReviewDialog({ id, onClose }: { id: string; onClose: () => void }) {
                 </div>
               </section>
             )}
+
+            {canReview && (a.status === "shortlisted" || a.status === "interview") && (
+              <InterviewSection application={a} onDirty={setInterviewDirty} />
+            )}
+
+            <section aria-label="Messages and CV">
+              <h3 className="font-semibold">Messages and CV</h3>
+              {a.under18 && <p className="text-muted-foreground">No messages for under-18s.</p>}
+              <ApplicationThread id={a.id} staff onDirty={setReplyDirty} />
+            </section>
 
             {a.status === "accepted" && canPlace && (
               <section className="rounded-md border border-accent p-3">
@@ -433,34 +495,84 @@ function ReviewDialog({ id, onClose }: { id: string; onClose: () => void }) {
             </section>
           </div>
         )}
+        <ConfirmDialog
+          open={discarding}
+          onOpenChange={setDiscarding}
+          title="Discard what you typed?"
+          description="It has not been saved or sent."
+          confirmLabel="Discard"
+          destructive
+          onConfirm={onClose}
+        />
       </DialogContent>
     </Dialog>
   );
 }
 
+const BULK = [
+  { value: "shortlisted", label: "Shortlist" },
+  { value: "rejected", label: "Do not offer a place" },
+];
+
 function ApplicationsPage() {
   const canExport = useCan("export:data");
-  const [status, setStatus] = useState("");
-  const [postingId, setPostingId] = useState("");
-  const [page, setPage] = useState(1);
+  const canReview = useCan("internships:review");
+  const { get, set, page, setPage } = useUrlFilters();
+  const q = get("q");
+  const status = get("status", APPLICATION_STATUSES);
+  const postingId = get("postingId");
+  const sort = get("sort", ["oldest", "match", "score"]);
+  const reviewer = get("reviewer");
+  const tag = get("tag");
+  const awaiting = get("awaiting", ["true"]);
+  const filters = {
+    q: q || undefined,
+    status: status || undefined,
+    postingId: postingId || undefined,
+    sort: sort || undefined,
+    awaiting: awaiting || undefined,
+    reviewer: reviewer || undefined,
+    tag: tag || undefined,
+  };
+  const people = useAdminQuery<{ items: Reviewer[] }>("/internships/reviewers");
   const [open, setOpen] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [to, setTo] = useState("");
+  const [confirming, setConfirming] = useState(false);
+  const { run, busy } = useAdminAction();
 
   const postings = useAdminQuery<Page<AdminPosting>>("/internships/postings", { pageSize: 100 });
   const query = useAdminQuery<Page<AdminApplication>>("/internships/applications", {
-    status: status || undefined,
-    postingId: postingId || undefined,
+    ...filters,
     page,
     pageSize: 25,
   });
+  // Only rows on screen can be moved, so a choice never outlives the filter that showed it.
+  const chosen = (query.data?.items ?? []).filter((a) => picked.includes(a.id)).map((a) => a.id);
+
+  const bulk = async () => {
+    const result = await run(
+      () =>
+        adminApi.post<{ results: { ok: boolean }[] }>("/internships/applications/bulk-transition", {
+          ids: chosen,
+          to,
+        }),
+      { refresh: ["/internships"] },
+    );
+    if (!result.ok) return;
+    const moved = result.data.results.filter((r) => r.ok).length;
+    const left = result.data.results.length - moved;
+    toast[left ? "warning" : "success"](
+      `${String(moved)} moved.${left ? ` ${String(left)} could not: their status does not allow it.` : ""}`,
+    );
+    setPicked([]);
+  };
 
   const download = async () => {
     setExporting(true);
     try {
-      const response = await fetch(
-        internshipExportUrl({ status: status || undefined, postingId: postingId || undefined }),
-        { credentials: "include" },
-      );
+      const response = await fetch(internshipExportUrl(filters), { credentials: "include" });
       if (!response.ok) {
         toast.error(
           response.status === 403
@@ -504,32 +616,92 @@ function ApplicationsPage() {
       <InternshipsTabs />
 
       <FilterBar
-        onReset={() => {
-          setStatus("");
-          setPostingId("");
-          setPage(1);
-        }}
-        active={status !== "" || postingId !== ""}
+        onReset={() =>
+          set({
+            q: "",
+            status: "",
+            postingId: "",
+            sort: "",
+            awaiting: "",
+            reviewer: "",
+            tag: "",
+          })
+        }
+        active={q + status + postingId + sort + awaiting + reviewer + tag !== ""}
       >
+        <SearchInput value={q} label="Applicant starts with" onSearch={(v) => set({ q: v })} />
         <SelectFilter
           label="Status"
           value={status}
-          onChange={(v) => {
-            setStatus(v);
-            setPage(1);
-          }}
+          onChange={(v) => set({ status: v })}
           options={APPLICATION_STATUSES}
         />
         <SelectFilter
           label="Posting"
           value={postingId}
-          onChange={(v) => {
-            setPostingId(v);
-            setPage(1);
-          }}
+          onChange={(v) => set({ postingId: v })}
           options={(postings.data?.items ?? []).map((p) => ({ value: p.id, label: p.title }))}
         />
+        <SelectFilter
+          label="Messages"
+          value={awaiting}
+          onChange={(v) => set({ awaiting: v })}
+          options={[{ value: "true", label: "Waiting for a reply" }]}
+        />
+        <SelectFilter
+          label="Order"
+          value={sort}
+          onChange={(v) => set({ sort: v })}
+          allLabel="Newest first"
+          options={[
+            { value: "oldest", label: "Longest waiting" },
+            { value: "match", label: "Best skills match" },
+            { value: "score", label: "Highest score" },
+          ]}
+        />
+        <SelectFilter
+          label="Reviewer"
+          value={reviewer}
+          onChange={(v) => set({ reviewer: v })}
+          options={[
+            { value: "me", label: "Assigned to me" },
+            { value: "none", label: "Nobody assigned" },
+            ...(people.data?.items ?? []).map((p) => ({ value: p.id, label: p.displayName })),
+          ]}
+        />
+        <SearchInput value={tag} label="Tag" onSearch={(v) => set({ tag: v })} />
       </FilterBar>
+
+      <SavedViews
+        current={{ status, postingId, sort, awaiting, reviewer, tag }}
+        onPick={(f) => set({ q: "", ...f })}
+      />
+      {postingId !== "" && <PostingFunnel postingId={postingId} />}
+
+      {chosen.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-end gap-3">
+          <SelectFilter
+            label={`${String(chosen.length)} selected`}
+            value={to}
+            onChange={setTo}
+            allLabel="Choose…"
+            options={BULK}
+          />
+          <Button size="sm" disabled={!to || busy} onClick={() => setConfirming(true)}>
+            Apply
+          </Button>
+          <BulkOrganise ids={chosen} onDone={() => setPicked([])} />
+        </div>
+      )}
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title={`Move ${String(chosen.length)} applications?`}
+        description="Each applicant is told. This cannot be undone from here."
+        confirmLabel="Move"
+        destructive={to === "rejected"}
+        onConfirm={() => void bulk()}
+      />
 
       {query.isError ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
@@ -547,6 +719,29 @@ function ApplicationsPage() {
               />
             }
             columns={[
+              ...(canReview
+                ? [
+                    {
+                      key: "pick",
+                      header: "Select",
+                      cell: (a: AdminApplication) => (
+                        <input
+                          type="checkbox"
+                          className="h-4 w-4"
+                          aria-label={`Select ${a.applicant?.displayName ?? "removed account"}`}
+                          checked={picked.includes(a.id)}
+                          onChange={(e) =>
+                            setPicked(
+                              e.target.checked
+                                ? [...picked, a.id]
+                                : picked.filter((x) => x !== a.id),
+                            )
+                          }
+                        />
+                      ),
+                    },
+                  ]
+                : []),
               {
                 key: "who",
                 header: "Applicant",
@@ -555,6 +750,9 @@ function ApplicationsPage() {
                     <span className="font-medium">
                       {a.applicant?.displayName ?? "Removed account"}
                     </span>
+                    {a.awaitingReply && (
+                      <span className="ml-2 text-xs font-semibold text-primary">new message</span>
+                    )}
                     {a.under18 && (
                       <span className="ml-2 text-xs text-muted-foreground">under 18</span>
                     )}
@@ -566,8 +764,10 @@ function ApplicationsPage() {
               {
                 key: "score",
                 header: "Score",
-                cell: (a) => (a.averageScore === undefined ? "-" : `${String(a.averageScore)} / 5`),
+                cell: (a) =>
+                  a.scoring.hidden ? "Yours first" : (a.scoring.average ?? a.averageScore ?? "-"),
               },
+              { key: "tags", header: "Tags", cell: (a) => a.tags.join(", ") || "-" },
               { key: "applied", header: "Applied", cell: (a) => formatDate(a.createdAt) },
               {
                 key: "open",
@@ -591,7 +791,15 @@ function ApplicationsPage() {
         </>
       )}
 
-      {open !== null && <ReviewDialog id={open} onClose={() => setOpen(null)} />}
+      {open !== null && (
+        <ReviewDialog
+          key={open}
+          id={open}
+          ids={(query.data?.items ?? []).map((a) => a.id)}
+          onStep={setOpen}
+          onClose={() => setOpen(null)}
+        />
+      )}
     </>
   );
 }

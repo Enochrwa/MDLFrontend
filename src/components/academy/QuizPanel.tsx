@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, CircleAlert } from "lucide-react";
@@ -46,7 +47,8 @@ export function QuizPanel({
   });
 
   const missing = unanswered(quiz, answers);
-  const locked = state.passed || state.attemptsLeft === 0;
+  const waiting = state.retryOpensAt;
+  const locked = state.passed || state.attemptsLeft === 0 || waiting !== undefined;
   const review = new Map((state.review ?? []).map((r) => [r.questionId, r]));
   const wrong = new Set(state.last?.incorrectQuestionIds ?? []);
 
@@ -56,8 +58,8 @@ export function QuizPanel({
         Quiz
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Pass mark {quiz.passMarkPercent}%. Attempts used: {state.attemptsUsed} of {quiz.maxAttempts}
-        .
+        Pass mark {quiz.passMarkPercent}%. Attempts used: {state.attemptsUsed} of{" "}
+        {Math.max(quiz.maxAttempts, state.attemptsUsed + state.attemptsLeft)}.
       </p>
 
       {state.passed ? (
@@ -73,9 +75,21 @@ export function QuizPanel({
           <CircleAlert className="h-5 w-5" aria-hidden /> Your last score was{" "}
           {state.last.scorePercent}
           %.{" "}
-          {state.attemptsLeft > 0
-            ? `Review the marked questions and try again. ${String(state.attemptsLeft)} attempt${state.attemptsLeft === 1 ? "" : "s"} left.`
-            : "You have used every attempt. The answers are shown below."}
+          {waiting !== undefined
+            ? `You have one more attempt. It opens on ${new Date(waiting).toLocaleString()}; use the time to review.`
+            : state.attemptsLeft > 0
+              ? `Review the marked questions and try again. ${String(state.attemptsLeft)} attempt${state.attemptsLeft === 1 ? "" : "s"} left.`
+              : "You have used every attempt. The answers are shown below."}
+        </p>
+      ) : null}
+
+      {!state.passed && state.attemptsLeft === 0 ? (
+        <p className="mt-3 text-sm">
+          Need another try? Your instructor can give you one.{" "}
+          <Link to="/support" className="font-medium text-primary underline">
+            Contact support
+          </Link>
+          .
         </p>
       ) : null}
 

@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { AuthShell, Field, Notice } from "@/components/auth/AuthShell";
 import { SocialButtons } from "@/components/auth/SocialButtons";
+import { loadProviders } from "@/lib/providers-loader";
 import { authHead, failureText, inputClass } from "@/components/auth/helpers";
 import { api } from "@/lib/api";
 import { HUMAN_CHECK_WAIT, useTurnstile } from "@/components/security/useTurnstile";
@@ -25,6 +26,9 @@ interface LoginSearch {
 }
 
 export const Route = createFileRoute("/login")({
+  loader: async ({ context }) => ({
+    providers: typeof window === "undefined" ? await loadProviders(context.queryClient) : undefined,
+  }),
   head: authHead("Sign in"),
   // Fixed, validated values only: `error` is a short code the API sent after a provider trip.
   validateSearch: (s: Record<string, unknown>): LoginSearch => {
@@ -46,6 +50,7 @@ const schema = z.object({
 type Values = z.infer<typeof schema>;
 
 function LoginPage() {
+  const { providers } = Route.useLoaderData();
   const search = Route.useSearch();
   const providerProblem = failureWording(search.error);
   const navigate = useNavigate();
@@ -328,7 +333,7 @@ function LoginPage() {
           </Notice>
         </div>
       )}
-      <SocialButtons mode="signin" next={search.next} />
+      <SocialButtons mode="signin" next={search.next} initial={providers} />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         <Field label="Email" error={errors.email?.message}>
           <input type="email" autoComplete="email" {...register("email")} className={inputClass} />

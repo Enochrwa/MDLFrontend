@@ -16,6 +16,9 @@ export const LOCALE_LABEL: Record<Locale, string> = { en: "English", rw: "Kinyar
 export const RW_REVIEWED_BY: string | null = null;
 
 const en = {
+  "nav.learn": "Learn",
+  "nav.work": "Work with us",
+  "nav.guides": "Guides",
   "nav.about": "About",
   "nav.services": "Services",
   "nav.sectors": "Sectors",
@@ -66,6 +69,9 @@ export type MessageKey = keyof typeof en;
 
 /** Draft Kinyarwanda. Every string needs checking by a native speaker (see RW_REVIEWED_BY). */
 const rw: Record<MessageKey, string> = {
+  "nav.learn": "Iga",
+  "nav.work": "Dukorane",
+  "nav.guides": "Imfashanyigisho",
   "nav.about": "Abo turi bo",
   "nav.services": "Serivisi",
   "nav.sectors": "Inzego dukoramo",

@@ -209,6 +209,24 @@ function Body({ data }: { data: Readout }) {
         </Panel>
       </div>
 
+      <Panel
+        title="Lessons people struggle with"
+        description="From “Was this lesson helpful?”, all time."
+      >
+        {data.weakLessons === undefined || data.weakLessons.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No lesson has been marked as a problem.</p>
+        ) : (
+          <ol className="list-decimal space-y-1 pl-5 text-sm">
+            {data.weakLessons.map((l) => (
+              <li key={`${l.course}/${l.lesson}`}>
+                <span className="font-medium">{l.lesson}</span> ({l.course}): {l.stuck} stuck,{" "}
+                {l.no} not helpful, {l.yes} helpful
+              </li>
+            ))}
+          </ol>
+        )}
+      </Panel>
+
       <Panel title="Feedback in this period">
         <p className="text-sm">
           {data.feedback.total === 0

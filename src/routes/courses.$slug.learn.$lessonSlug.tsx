@@ -1,3 +1,5 @@
+import { LessonHelpful } from "@/components/academy/LessonHelpful";
+import { OfflineButton } from "@/components/offline/OfflineButton";
 import { ShareCourse } from "@/components/academy/ShareCourse";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -7,8 +9,10 @@ import { Blocks } from "@/components/academy/Blocks";
 import { CourseOutline } from "@/components/academy/CourseOutline";
 import { AssignmentPanel } from "@/components/academy/AssignmentPanel";
 import { LessonPlayer } from "@/components/academy/LessonPlayer";
+import { LessonSkeleton } from "@/components/site/Skeletons";
 import { QuizPanel } from "@/components/academy/QuizPanel";
 import { academyApi } from "@/lib/academy";
+import type { Lesson } from "@/lib/academy";
 import { failureText } from "@/components/auth/helpers";
 
 export const Route = createFileRoute("/courses/$slug/learn/$lessonSlug")({
@@ -67,12 +71,22 @@ function LessonPage() {
     },
   });
 
-  if (lesson.isPending)
-    return (
-      <p role="status" className="container-mdl py-16 text-muted-foreground">
-        Loading lesson…
-      </p>
-    );
+  /** Quiet on purpose: a lost position is a small thing, and an error over a playing video is not. */
+  const savePosition = (positionSec: number, leaving: boolean) => {
+    void academyApi.savePosition(slug, lessonSlug, positionSec, leaving).then((r) => {
+      if (!r.ok) return;
+      client.setQueryData<Lesson>(["lesson", slug, lessonSlug], (old) =>
+        old
+          ? {
+              ...old,
+              progress: { ...(old.progress ?? { status: "in_progress" }), positionSec },
+            }
+          : old,
+      );
+    });
+  };
+
+  if (lesson.isPending) return <LessonSkeleton />;
   if (lesson.isError || !lesson.data) {
     const reason = lesson.error?.message;
     return (
@@ -89,6 +103,13 @@ function LessonPage() {
             ? "Free to join. Your progress is saved to your account."
             : failureText(reason ?? "unavailable")}
         </p>
+        {reason === "network" || reason === "unavailable" ? (
+          <p className="mt-3">
+            <a className="underline" href="/offline.html">
+              Read your saved lessons
+            </a>
+          </p>
+        ) : null}
         <div className="mt-6 flex gap-3">
           {reason === "unauthenticated" ? (
             <Button asChild variant="gold">
@@ -138,9 +159,14 @@ function LessonPage() {
           <h1 className="text-3xl font-bold leading-tight text-primary">{l.title}</h1>
           <p className="mt-2 text-muted-foreground">{l.summary}</p>
 
+          <OfflineButton key={`save-${slug}/${lessonSlug}`} course={slug} lesson={l} />
+
           {l.video ? (
             <div className="mt-6">
               <LessonPlayer
+                key={`${slug}/${lessonSlug}`}
+                startAt={l.progress?.positionSec}
+                onPosition={l.canTrackProgress ? savePosition : undefined}
                 video={l.video}
                 title={l.title}
                 onEnded={canTrack && !done ? () => complete.mutate(true) : undefined}
@@ -193,6 +219,10 @@ function LessonPage() {
                 ))}
               </ul>
             </section>
+          ) : null}
+
+          {l.canTrackProgress ? (
+            <LessonHelpful key={`${slug}/${lessonSlug}`} slug={slug} lessonSlug={lessonSlug} />
           ) : null}
 
           {finished ? (

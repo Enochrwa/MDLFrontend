@@ -1,6 +1,7 @@
 import { SITE } from "@/lib/seo";
 import { youtubeDescriptionLine } from "@/lib/share";
 import { useState } from "react";
+import { useUnsavedChanges } from "@/lib/unsaved";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
@@ -24,6 +25,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BlocksEditor } from "@/components/admin/BlocksEditor";
 import { AddFromLinksDialog } from "@/components/admin/AddFromLinksDialog";
+import { CourseFeedbackPanel } from "@/components/admin/CourseFeedbackPanel";
 import { LessonDialog } from "@/components/admin/LessonDialog";
 import { useCan } from "@/components/admin/meta";
 import { OwnerPanel } from "@/components/admin/OwnerPanel";
@@ -245,12 +247,16 @@ function Editor({ view }: { view: CourseView }) {
         <TabsList>
           <TabsTrigger value="curriculum">Curriculum</TabsTrigger>
           <TabsTrigger value="details">Details and access</TabsTrigger>
+          <TabsTrigger value="feedback">Learner feedback</TabsTrigger>
         </TabsList>
         <TabsContent value="curriculum" className="mt-4">
           <Curriculum view={view} canWrite={canWrite} />
         </TabsContent>
-        <TabsContent value="details" className="mt-4">
+        <TabsContent value="details" forceMount className="mt-4 data-[state=inactive]:hidden">
           <DetailsForm key={course.updatedAt} course={course} canWrite={canWrite} />
+        </TabsContent>
+        <TabsContent value="feedback" className="mt-4">
+          <CourseFeedbackPanel courseId={course.id} />
         </TabsContent>
       </Tabs>
 
@@ -614,6 +620,26 @@ function DetailsForm({ course, canWrite }: { course: Course; canWrite: boolean }
   const [description, setDescription] = useState<Block[]>(course.description);
   const [error, setError] = useState<string | null>(null);
 
+  // Everything the form would send, so leaving with edits asks first.
+  const snapshot = JSON.stringify([
+    title,
+    slug,
+    categoryId,
+    summary,
+    audience,
+    level,
+    language,
+    order,
+    tags,
+    outcomes,
+    instructors,
+    prerequisiteIds,
+    policy,
+    description,
+  ]);
+  const [savedSnapshot, setSavedSnapshot] = useState(snapshot);
+  useUnsavedChanges(snapshot !== savedSnapshot);
+
   const tagList = parseList(tags)
     .map(slugify)
     .filter((t) => t !== "");
@@ -664,7 +690,8 @@ function DetailsForm({ course, canWrite }: { course: Course; canWrite: boolean }
         }),
       { success: "Course saved.", refresh: ["/courses"] },
     );
-    if (!result.ok) setError(failureMessage(result));
+    if (result.ok) setSavedSnapshot(snapshot);
+    else setError(failureMessage(result));
   };
 
   return (

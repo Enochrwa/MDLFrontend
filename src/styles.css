@@ -10,7 +10,14 @@
 @source "../src";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+/* Screen only: a certificate, letter or report prints in the light colours whatever the reader chose. */
+@custom-variant dark {
+  @media screen {
+    &:is(.dark *) {
+      @slot;
+    }
+  }
+}
 
 /*
  * Self-hosted fonts (docs/25, Sprint 15, P1; ADR 0021). Latin subset, WOFF2, two weights per family, hashed
@@ -213,41 +220,49 @@
   --shadow-card: 0 1px 2px oklch(0.29 0.09 258 / 6%), 0 8px 24px -12px oklch(0.29 0.09 258 / 18%);
 }
 
-.dark {
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.208 0.042 265.755);
-  --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
-  --gold-text: oklch(0.83 0.16 80);
-  --success: oklch(0.78 0.15 150);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
+/*
+ * Dark colours (Sprint 18, U3). The brand stays: navy grounds, gold accent. `--primary` turns light so headings
+ * and links read on the dark ground; large brand surfaces (below) keep it navy. Screen only, so print is light.
+ */
+@media screen {
+  .dark {
+    color-scheme: dark;
+    --background: oklch(0.17 0.03 262);
+    --foreground: oklch(0.95 0.008 250);
+    --card: oklch(0.215 0.035 262);
+    --card-foreground: oklch(0.95 0.008 250);
+    --popover: oklch(0.215 0.035 262);
+    --popover-foreground: oklch(0.95 0.008 250);
+    --primary: oklch(0.86 0.06 255);
+    --primary-foreground: oklch(0.2 0.06 264);
+    --secondary: oklch(0.32 0.06 262);
+    --secondary-foreground: oklch(0.97 0.005 250);
+    --muted: oklch(0.265 0.035 262);
+    --muted-foreground: oklch(0.75 0.025 255);
+    --accent: oklch(0.77 0.16 75);
+    --accent-foreground: oklch(0.2 0.05 258);
+    --destructive: oklch(0.74 0.17 24);
+    --destructive-foreground: oklch(0.18 0.04 262);
+    --border: oklch(1 0 0 / 12%);
+    --input: oklch(1 0 0 / 22%);
+    --ring: oklch(0.77 0.16 75);
+    --gold-text: oklch(0.83 0.16 80);
+    --success: oklch(0.78 0.15 150);
+    --chart-1: oklch(0.72 0.11 255);
+    --chart-2: oklch(0.77 0.16 75);
+    --chart-3: oklch(0.62 0.12 257);
+    --chart-4: oklch(0.83 0.16 80);
+    --chart-5: oklch(0.75 0.025 255);
+    --sidebar: oklch(0.215 0.035 262);
+    --sidebar-foreground: oklch(0.95 0.008 250);
+    --shadow-card: 0 1px 2px oklch(0 0 0 / 35%), 0 8px 24px -12px oklch(0 0 0 / 60%);
+  }
+
+  /* Heroes, footer and the sign-in panel are navy in both themes. */
+  .dark .brand-surface {
+    --primary: oklch(0.25 0.085 264);
+    --primary-foreground: oklch(0.99 0.003 250);
+  }
 }
 
 @layer base {

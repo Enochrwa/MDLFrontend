@@ -1,12 +1,14 @@
 import { CookiePreferencesLink } from "@/components/site/CookiePreferences";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
-import { LogOut, Menu, X } from "lucide-react";
+import { ChevronDown, LogOut, Menu, Search, X } from "lucide-react";
 import { Pattern } from "@/components/brand/Pattern";
 import { ResponsiveLogo } from "@/components/site/ResponsiveLogo";
+import { NoticeBell } from "@/components/site/NoticeBell";
+import { ThemeControl } from "@/components/site/ThemeControl";
 import { Button } from "@/components/ui/button";
 import { footerContact, socialLinks } from "@/lib/company";
-import { nav } from "@/lib/content";
+import { nav, navGroups } from "@/lib/content";
 import { companyName, registrationLine } from "@/lib/legal";
 import { LanguageSwitch } from "@/lib/locale";
 import { useLocale, useNavLabel } from "@/lib/locale-context";
@@ -21,10 +23,18 @@ export function Logo({
   priority?: boolean;
 }) {
   return (
-    <Link to="/" className="group flex items-center gap-3" aria-label="Minds Digital Legacy home">
+    <Link
+      to="/"
+      className="group flex shrink-0 items-center gap-3"
+      aria-label="Minds Digital Legacy home"
+    >
       {/* The navy "L" disappears on a dark background, so on dark the logo sits on a white plate. */}
       <span
-        className={onDark ? "rounded-lg bg-white px-2.5 py-1.5 shadow-sm" : "flex items-center"}
+        className={
+          onDark
+            ? "rounded-lg bg-white px-2.5 py-1.5 shadow-sm"
+            : "flex items-center dark:-mx-1 dark:rounded-lg dark:bg-white dark:px-1 dark:py-1"
+        }
       >
         <ResponsiveLogo
           logo="wordmark"
@@ -57,10 +67,27 @@ function AccountLink({ onClick, inMenu = false }: { onClick?: () => void; inMenu
         // In the mobile menu this row must look like its neighbours (same size and weight).
         inMenu
           ? "rounded-md px-3 py-2 font-medium hover:bg-muted"
-          : "rounded-lg px-3 py-2 text-sm font-semibold text-foreground/80 transition-colors hover:text-primary"
+          : "whitespace-nowrap rounded-lg px-2 py-2 text-sm font-semibold text-foreground/80 transition-colors hover:text-primary"
       }
     >
       {signedIn ? "My account" : "Sign in"}
+    </Link>
+  );
+}
+
+/** Shown to signed-in people only; the server and the first paint never include it. */
+function LearningLink({ onClick, inMenu = false }: { onClick?: () => void; inMenu?: boolean }) {
+  return (
+    <Link
+      to="/learning"
+      onClick={onClick}
+      className={
+        inMenu
+          ? "rounded-md px-3 py-2 font-medium hover:bg-muted"
+          : "whitespace-nowrap rounded-lg px-2 py-2 text-sm font-semibold text-foreground/80 transition-colors hover:text-primary"
+      }
+    >
+      My learning
     </Link>
   );
 }
@@ -106,10 +133,66 @@ function SignOutButton({ onDone }: { onDone: () => void }) {
   );
 }
 
+/** A button that shows a short list of pages. Plain links, so Tab moves through them as anywhere else. */
+function NavGroup({ group: [id, english, items] }: { group: (typeof navGroups)[number] }) {
+  const label = useNavLabel();
+  const panel = useId();
+  const [open, setOpen] = useState(false);
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  useEffect(() => setOpen(false), [path]);
+  const here = items.some(([to]) => path === to || path.startsWith(`${to}/`));
+  return (
+    <div
+      className="relative"
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !open) return;
+        setOpen(false);
+        e.currentTarget.querySelector("button")?.focus();
+      }}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panel}
+        onClick={(e) => {
+          e.currentTarget.focus(); // Safari does not, and closing relies on focus leaving.
+          setOpen(!open);
+        }}
+        className={`flex items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm hover:text-primary ${here ? "font-semibold text-primary underline decoration-accent decoration-2 underline-offset-[10px]" : "font-medium text-foreground/75"}`}
+      >
+        {label(id, english)}
+        <ChevronDown className="h-4 w-4" aria-hidden="true" />
+      </button>
+      <ul
+        id={panel}
+        hidden={!open}
+        // Keeps focus on the button while a link is pressed, so the list does not close under the pointer.
+        onMouseDown={(e) => e.preventDefault()}
+        className="absolute left-0 top-full mt-1 min-w-48 rounded-lg border border-border bg-background p-1 shadow-lg"
+      >
+        {items.map(([to, name]) => (
+          <li key={to}>
+            <Link
+              to={to}
+              onClick={() => setOpen(false)}
+              className="block whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium hover:bg-muted"
+              activeProps={{ className: "text-primary font-semibold" }}
+            >
+              {label(to, name)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function SiteHeader() {
   const label = useNavLabel();
   const [open, setOpen] = useState(false);
   const session = useSession();
+  const signedIn = session.status === "authenticated";
   const menuId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
 
@@ -129,28 +212,33 @@ export function SiteHeader() {
     <header className="print:hidden sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-md">
       <div className="container-mdl flex h-16 items-center justify-between gap-4">
         <Logo priority />
-        <nav className="hidden items-center gap-1 lg:flex">
-          {nav.map((n) => (
-            <Link
-              key={n.to}
-              to={n.to}
-              className="rounded-lg px-2.5 py-2 text-sm font-medium text-foreground/75 transition-colors hover:text-primary"
-              activeProps={{
-                className:
-                  "text-primary font-semibold underline decoration-accent decoration-2 underline-offset-[10px]",
-              }}
-            >
-              {label(n.to, n.label)}
-            </Link>
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          {navGroups.map((g) => (
+            <NavGroup key={g[0]} group={g} />
           ))}
         </nav>
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center gap-1 lg:flex xl:gap-2">
+          <Link to="/search" aria-label="Search the site" className="rounded-lg p-2 hover:bg-muted">
+            <Search className="h-4 w-4" aria-hidden="true" />
+          </Link>
           <LanguageSwitch />
+          <ThemeControl compact />
+          {session.status === "authenticated" && (
+            <>
+              <LearningLink />
+              <NoticeBell />
+            </>
+          )}
           <AccountLink />
           <Button asChild variant="gold">
             <Link to="/contact">{label("/contact", "Contact us")}</Link>
           </Button>
         </div>
+        {session.status === "authenticated" && (
+          <span className="ml-auto lg:hidden">
+            <NoticeBell onClick={() => setOpen(false)} />
+          </span>
+        )}
         <button
           ref={toggleRef}
           type="button"
@@ -170,16 +258,47 @@ export function SiteHeader() {
           aria-label="Menu"
           className="container-mdl flex max-h-[calc(100dvh-4rem)] flex-col gap-1 overflow-y-auto overscroll-contain pb-4 lg:hidden"
         >
-          {[...nav, { to: "/contact", label: "Contact" } as const].map((n) => (
-            <Link
-              key={n.to}
-              to={n.to}
-              onClick={() => setOpen(false)}
-              className="rounded-md px-3 py-2 font-medium hover:bg-muted"
-            >
-              {label(n.to, n.label)}
-            </Link>
+          <Link
+            to="/search"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 rounded-md px-3 py-2 font-medium hover:bg-muted"
+          >
+            <Search className="h-4 w-4" aria-hidden="true" /> Search
+          </Link>
+          {navGroups.map(([id, english, items]) => (
+            <div key={id}>
+              <p
+                id={`${menuId}${id}`}
+                className="px-3 pt-2 text-xs font-semibold text-muted-foreground"
+              >
+                {label(id, english)}
+              </p>
+              <ul aria-labelledby={`${menuId}${id}`}>
+                {items.map(([to, name]) => (
+                  <li key={to}>
+                    <Link
+                      to={to}
+                      onClick={() => setOpen(false)}
+                      className="block rounded-md px-3 py-2 font-medium hover:bg-muted"
+                    >
+                      {label(to, name)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
+          <Link
+            to="/contact"
+            onClick={() => setOpen(false)}
+            className="rounded-md px-3 py-2 font-medium hover:bg-muted"
+          >
+            {label("/contact", "Contact")}
+          </Link>
+          {session.status === "authenticated" && (
+            <LearningLink inMenu onClick={() => setOpen(false)} />
+          )}
+          <ThemeControl />
           <LanguageSwitch className="px-3 py-2" />
           <AccountLink inMenu onClick={() => setOpen(false)} />
           {session.status === "authenticated" && <SignOutButton onDone={() => setOpen(false)} />}
@@ -192,7 +311,7 @@ export function SiteHeader() {
 export function SiteFooter() {
   const label = useNavLabel();
   return (
-    <footer className="print:hidden bg-primary text-primary-foreground">
+    <footer className="brand-surface print:hidden bg-primary text-primary-foreground">
       <div className="zigzag-edge rotate-180 text-primary" aria-hidden="true" />
       <div className="container-mdl grid gap-10 py-14 md:grid-cols-4">
         <div className="md:col-span-2">
@@ -293,7 +412,7 @@ export function PageHero({
   text: string;
 }) {
   return (
-    <section className="relative overflow-hidden bg-primary text-primary-foreground">
+    <section className="brand-surface relative overflow-hidden bg-primary text-primary-foreground">
       <div
         className="absolute inset-y-0 right-0 hidden w-1/2 md:block"
         style={{

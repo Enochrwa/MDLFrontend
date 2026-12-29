@@ -94,7 +94,7 @@ export const PasswordField = forwardRef<HTMLInputElement, Props>(function Passwo
       {caps && (
         <p
           role="status"
-          className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-[#9a5b00]"
+          className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-gold-text"
         >
           <TriangleAlert className="h-3.5 w-3.5" /> Caps Lock is on.
         </p>

@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ApplicationThread } from "@/components/internships/ApplicationThread";
 import {
   Dialog,
   DialogContent,
@@ -33,6 +34,7 @@ export function ApplicationCard({ application: a }: { application: ApplicantAppl
   const [confirmWithdraw, setConfirmWithdraw] = useState(false);
   const [accepting, setAccepting] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  const [threadOpen, setThreadOpen] = useState(false);
   const text = APPLICANT_STATUS_TEXT[a.status];
 
   const refresh = () => client.invalidateQueries({ queryKey: KEYS.mine });
@@ -101,6 +103,37 @@ export function ApplicationCard({ application: a }: { application: ApplicantAppl
           {a.messageToApplicant}
         </p>
       )}
+      {a.interview && a.status === "interview" && (
+        <dl className="mt-3 rounded-md border border-accent p-3 text-sm">
+          <dt className="font-semibold">Your interview</dt>
+          <dd>
+            {new Date(a.interview.at).toLocaleString("en-GB", {
+              dateStyle: "full",
+              timeStyle: "short",
+              timeZone: "Africa/Kigali",
+            })}{" "}
+            (Kigali time)
+          </dd>
+          <dd className="break-all">
+            {{ online: "Online", onsite: "On site", phone: "Phone" }[a.interview.mode]}:{" "}
+            {a.interview.where}
+          </dd>
+          {a.interview.note && <dd>{a.interview.note}</dd>}
+        </dl>
+      )}
+      <details className="mt-4 text-sm">
+        <summary className="cursor-pointer font-medium text-primary">What you sent</summary>
+        <p className="mt-2 whitespace-pre-line text-muted-foreground">{a.statement}</p>
+        {a.links.map((l) => (
+          <p key={l} className="mt-1 break-all">
+            {l}
+          </p>
+        ))}
+      </details>
+      <details className="mt-4 text-sm" onToggle={(e) => setThreadOpen(e.currentTarget.open)}>
+        <summary className="cursor-pointer font-medium text-primary">Messages and CV</summary>
+        {threadOpen && <ApplicationThread id={a.id} />}
+      </details>
       {a.under18 &&
         a.guardian &&
         !a.guardian.verified &&
@@ -197,7 +230,7 @@ export function ApplicationCard({ application: a }: { application: ApplicantAppl
               {a.status === "offered" ? "Decline this offer?" : "Withdraw your application?"}
             </DialogTitle>
             <DialogDescription>
-              This cannot be undone. You can apply again later if the internship is still open.
+              This cannot be undone, and you cannot apply to this internship again.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

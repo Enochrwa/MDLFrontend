@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Clock, Layers } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { CertificateAction } from "./CertificateAction";
 import { LEVEL_LABEL, formatDuration } from "@/lib/academy";
@@ -56,6 +57,16 @@ export function CourseCardView({
                 ))}
               </ul>
             </div>
+          ) : null}
+          {enrolment.status !== "completed" && enrolment.continueLesson ? (
+            <Button asChild variant="gold" className="mt-3 h-auto w-full whitespace-normal py-2">
+              <Link
+                to="/courses/$slug/learn/$lessonSlug"
+                params={{ slug: course.slug, lessonSlug: enrolment.continueLesson.slug }}
+              >
+                Continue: {enrolment.continueLesson.title}
+              </Link>
+            </Button>
           ) : null}
           {enrolment.status === "completed" ? <CertificateAction slug={course.slug} /> : null}
         </div>

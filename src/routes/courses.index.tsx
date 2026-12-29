@@ -11,6 +11,8 @@ import { useSession } from "@/lib/session";
 import type { Level } from "@/lib/academy";
 import { failureText } from "@/components/auth/helpers";
 import { loadPublic } from "@/lib/public-api";
+import { useLearning } from "@/lib/learning";
+import { CardGridSkeleton } from "@/components/site/Skeletons";
 
 type Catalogue = Extract<Awaited<ReturnType<typeof academyApi.catalogue>>, { ok: true }>["data"];
 
@@ -60,21 +62,13 @@ function CataloguePage() {
     },
   });
   const session = useSession();
-  const mine = useQuery({
-    queryKey: ["learning"],
-    enabled: session.status === "authenticated",
-    queryFn: async () => {
-      const r = await academyApi.learning();
-      if (!r.ok) throw new Error(r.reason);
-      return r.data.items;
-    },
-  });
+  const mine = useLearning(session.status === "authenticated");
   const start =
     session.status === "authenticated" && query.data
       ? suggestStart(
           query.data.courses,
           session.user.skillLevel,
-          new Set((mine.data ?? []).map((i) => i.course.slug)),
+          new Set((mine.data?.items ?? []).map((i) => i.course.slug)),
         )
       : undefined;
   const select = "rounded-md border border-input bg-background px-3 py-2 text-sm";
@@ -137,11 +131,7 @@ function CataloguePage() {
             </select>
           </label>
         </div>
-        {query.isPending ? (
-          <p role="status" className="text-muted-foreground">
-            {t("courses.loading")}
-          </p>
-        ) : null}
+        {query.isPending ? <CardGridSkeleton label={t("courses.loading")} /> : null}
         {query.isError ? (
           <p role="alert" className="text-destructive">
             {failureText(query.error.message)}

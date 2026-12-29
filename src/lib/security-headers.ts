@@ -59,6 +59,9 @@ export function buildCsp(
     // Uploaded lesson videos play from short-lived links on the media bucket (ADR-0010).
     ["media-src 'self'", ...(mediaOrigin ? [mediaOrigin] : [])].join(" "),
     ["connect-src 'self'", ...api].join(" "),
+    // The offline reading worker and the web app manifest come from this site only.
+    "worker-src 'self'",
+    "manifest-src 'self'",
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self'",

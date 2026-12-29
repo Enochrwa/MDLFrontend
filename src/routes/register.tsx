@@ -9,6 +9,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { AuthShell, Field, Notice } from "@/components/auth/AuthShell";
 import { SocialButtons } from "@/components/auth/SocialButtons";
+import { loadProviders } from "@/lib/providers-loader";
 import { authHead, failureText, inputClass, problemMap } from "@/components/auth/helpers";
 import { HUMAN_CHECK_WAIT, useTurnstile } from "@/components/security/useTurnstile";
 import { AboutYouFields } from "@/components/account/AboutYouFields";
@@ -30,6 +31,9 @@ import {
 } from "@/lib/pilot";
 
 export const Route = createFileRoute("/register")({
+  loader: async ({ context }) => ({
+    providers: typeof window === "undefined" ? await loadProviders(context.queryClient) : undefined,
+  }),
   head: authHead("Create your account"),
   component: RegisterPage,
 });
@@ -83,6 +87,7 @@ const schema = z
 type Values = z.infer<typeof schema>;
 
 function RegisterPage() {
+  const { providers } = Route.useLoaderData();
   const { t } = useLocale();
   const [done, setDone] = useState<{ email: string; needsGuardian: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -228,7 +233,7 @@ function RegisterPage() {
       text={t("register.text")}
       progress={progress}
     >
-      <SocialButtons mode="signup" />
+      <SocialButtons mode="signup" initial={providers} />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         <Field label={t("register.name")} error={errors.displayName?.message}>
           <input autoComplete="name" {...register("displayName")} className={inputClass} />

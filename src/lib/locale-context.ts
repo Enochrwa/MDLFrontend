@@ -16,6 +16,9 @@ export const LocaleCtx = createContext<LocaleContext>({
 
 /** Maps a menu path to its label key. Anything not listed keeps its English label. */
 export const NAV_KEY: Record<string, MessageKey> = {
+  learn: "nav.learn",
+  work: "nav.work",
+  "/guides": "nav.guides",
   "/about": "nav.about",
   "/services": "nav.services",
   "/sectors": "nav.sectors",

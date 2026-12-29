@@ -109,6 +109,18 @@ function Body({
             tone={data.leads.overdueFollowUps > 0 ? "warn" : undefined}
           />
         )}
+        {canSeeLeads && (
+          <Stat
+            label="Waiting over 2 working days"
+            value={data.leads.waitingForReply}
+            tone={data.leads.waitingForReply > 0 ? "warn" : undefined}
+            hint={
+              <Link to="/admin/leads" search={{ waiting: "true" } as never} className="underline">
+                See overdue leads
+              </Link>
+            }
+          />
+        )}
         {canSeeReferrals && (
           <Stat
             label="Referrals to review"

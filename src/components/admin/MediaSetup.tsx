@@ -155,7 +155,7 @@ function SourceCard({
     tone === "good" ? "bg-success" : tone === "limited" ? "bg-amber-500" : "bg-muted-foreground/50";
   return (
     <div className="flex gap-3 rounded-xl border border-border bg-card p-4 shadow-sm">
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary text-accent">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg brand-surface bg-primary text-accent">
         <Icon className="h-5 w-5" aria-hidden />
       </span>
       <div className="min-w-0 flex-1">

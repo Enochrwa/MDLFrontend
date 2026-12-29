@@ -10,6 +10,7 @@ import { ProfileSection } from "@/components/account/ProfileSection";
 import { ReauthProvider } from "@/components/account/Reauth";
 import { SecuritySection } from "@/components/account/SecuritySection";
 import type { Profile } from "@/lib/api";
+import { consoleLabel } from "@/lib/roles";
 import { useSession, useSignOut } from "@/lib/session";
 
 const TABS = ["profile", "privacy", "security", "data"] as const;
@@ -83,9 +84,9 @@ function Signed({ user }: { user: Profile }) {
             <Link to="/supervisor">Supervisor view</Link>
           </Button>
         )}
-        {user.roles.some((r) => ["admin", "editor", "support"].includes(r)) && (
+        {consoleLabel(user.roles) !== null && (
           <Button asChild variant="outline">
-            <Link to="/admin">Admin console</Link>
+            <Link to="/admin">{consoleLabel(user.roles)}</Link>
           </Button>
         )}
         <Button variant="outline" onClick={() => void signOut()}>

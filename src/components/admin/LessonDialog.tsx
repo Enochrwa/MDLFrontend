@@ -28,7 +28,8 @@ import type { AssignmentDraft, Block, Lesson, LessonVideo, QuizDraft, Section } 
 import { QuizEditor } from "./QuizEditor";
 import { BlocksEditor } from "./BlocksEditor";
 import { VideoSourceField } from "./VideoSourceField";
-import { Field, Notice, Toggle, inputCls, selectCls } from "./ui";
+import { ConfirmDialog, Field, Notice, Toggle, inputCls, selectCls } from "./ui";
+import { useUnsavedChanges } from "@/lib/unsaved";
 
 type Resource = Lesson["resources"][number];
 
@@ -69,6 +70,28 @@ export function LessonDialog({
   const [transcript, setTranscript] = useState(lesson?.transcript?.paragraphs.join("\n\n") ?? "");
   const [resources, setResources] = useState<Resource[]>(lesson?.resources ?? []);
   const [error, setError] = useState<string | null>(null);
+  const [discarding, setDiscarding] = useState(false);
+  const draft = JSON.stringify([
+    title,
+    slug,
+    summary,
+    sectionId,
+    kind,
+    required,
+    isPreview,
+    video,
+    body,
+    quiz,
+    assignment,
+    competencies,
+    transcriptLang,
+    transcript,
+    resources,
+  ]);
+  const [saved] = useState(draft);
+  const changed = draft !== saved;
+  useUnsavedChanges(changed);
+  const close = () => (changed ? setDiscarding(true) : onClose());
 
   const paragraphs = transcript
     .split(/\n\s*\n/)
@@ -151,7 +174,7 @@ export function LessonDialog({
   };
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
+    <Dialog open onOpenChange={(open) => !open && close()}>
       <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{lesson ? "Edit lesson" : "New lesson"}</DialogTitle>
@@ -397,7 +420,7 @@ export function LessonDialog({
           </fieldset>
 
           <div className="flex justify-end gap-2 border-t border-border pt-3">
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button type="button" variant="outline" onClick={close}>
               Cancel
             </Button>
             <Button type="submit" disabled={busy}>
@@ -405,6 +428,15 @@ export function LessonDialog({
             </Button>
           </div>
         </form>
+        <ConfirmDialog
+          open={discarding}
+          onOpenChange={setDiscarding}
+          title="Discard your changes?"
+          description="This lesson has not been saved."
+          confirmLabel="Discard"
+          destructive
+          onConfirm={onClose}
+        />
       </DialogContent>
     </Dialog>
   );

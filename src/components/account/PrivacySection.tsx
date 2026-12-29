@@ -106,7 +106,7 @@ export function PrivacySection({ user }: { user: Profile }) {
                 onChange={() => void savePrivacy({ visibility: v.value })}
               />
               <span className="block font-semibold">{v.title}</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">{v.text}</span>
+              <span className="mt-0.5 block text-xs text-foreground/80">{v.text}</span>
             </label>
           ))}
         </div>
@@ -175,22 +175,32 @@ export function PrivacySection({ user }: { user: Profile }) {
         <div className="mt-3 space-y-3">
           <Row
             title="Email"
-            text="Updates about your courses, applications and account activity."
+            text="Reminders about internships you saved or started, updates on your applications, and news about your coursework. Security messages, application receipts and internship alerts you asked for are not affected."
             checked={notes.email}
             onChange={(v) => void saveNotes({ email: v })}
           />
           <Row
             title="In the app"
-            text="Notices shown here when you are signed in."
+            text="A notice under the bell when your work is reviewed, your application changes, you get another quiz attempt or a certificate. Separate from Email."
             checked={notes.inApp}
             onChange={(v) => void saveNotes({ inApp: v })}
           />
-          <Row
-            title="Push"
-            text="Alerts on your phone or browser, if you install the app."
-            checked={notes.push}
-            onChange={(v) => void saveNotes({ push: v })}
-          />
+          {user.roles.some((r) => r === "admin" || r === "support") && (
+            <Row
+              title="Daily new-enquiry email"
+              text="Counts and a console link, on days with new enquiries."
+              checked={notes.leadDigest !== false}
+              onChange={(v) => void saveNotes({ leadDigest: v })}
+            />
+          )}
+          {user.roles.some((r) => r === "admin" || r === "support") && (
+            <Row
+              title="Weekly review reminder"
+              text="Counts of applications waiting more than a week, with a console link."
+              checked={notes.reviewDigest !== false}
+              onChange={(v) => void saveNotes({ reviewDigest: v })}
+            />
+          )}
           <Row
             title="News and offers"
             text="Courses, internships and events. Separate from account messages."

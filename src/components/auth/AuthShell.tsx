@@ -24,7 +24,10 @@ export function AuthShell({
 }) {
   return (
     <div className="grid min-h-[calc(100dvh-4rem)] lg:grid-cols-[5fr_6fr]">
-      <aside className="relative h-20 overflow-hidden bg-primary lg:h-auto" aria-hidden="false">
+      <aside
+        className="brand-surface relative h-20 overflow-hidden bg-primary lg:h-auto"
+        aria-hidden="false"
+      >
         <Pattern interactive progress={progress} className="absolute inset-0" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden bg-gradient-to-t from-primary via-primary/90 to-transparent p-10 pt-28 text-primary-foreground lg:block">
           <span className="inline-block rounded-xl bg-white px-4 py-3 shadow-lg">

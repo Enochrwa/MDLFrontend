@@ -84,7 +84,7 @@ export function QuickCourseDialog({
       <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto">
         <DialogHeader>
           <div className="flex items-start gap-3">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-accent">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl brand-surface bg-primary text-accent">
               <Sparkles className="h-5 w-5" aria-hidden />
             </span>
             <div>

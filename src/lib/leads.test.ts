@@ -84,6 +84,18 @@ describe("toLeadPayload", () => {
 
   it("sends only keys the strict API schema knows", () => {
     const known: Record<string, string[]> = {
+      career_application: [
+        "kind",
+        "fullName",
+        "email",
+        "phone",
+        "organization",
+        "consent",
+        "privacyNoticeVersion",
+        "website",
+        "interest",
+        "message",
+      ],
       contact: [
         "kind",
         "fullName",

@@ -36,6 +36,30 @@ export default defineConfig(({ command, mode }) => {
 
   return {
     define,
+    // Each icon was its own tiny file, so a page fetched many of them and each compressed badly on its own. One
+    // icon file is smaller in total (docs/adr/0023). The staff console's shared modules are one file for the
+    // same reason. Without includeDependenciesRecursively: false, shared UI code that learners need would be pulled in
+    // with them (docs/adr/0024).
+    environments: {
+      client: {
+        build: {
+          rolldownOptions: {
+            output: {
+              codeSplitting: {
+                includeDependenciesRecursively: false,
+                groups: [
+                  { name: "icons", test: /node_modules[\\/]lucide-react[\\/]/ },
+                  {
+                    name: "console",
+                    test: /src[\\/](components[\\/]admin[\\/](ui|meta|ExportButton|InternshipsTabs)|lib[\\/](admin|url-filters|unsaved))/,
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
+    },
     css: { transformer: "lightningcss" },
     resolve: {
       alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },

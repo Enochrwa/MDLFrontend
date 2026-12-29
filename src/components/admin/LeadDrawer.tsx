@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { hasUnsavedChanges, useUnsavedChanges } from "@/lib/unsaved";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -50,10 +51,21 @@ export function LeadDrawer({
   staff: Staffer[];
   onClose: () => void;
 }) {
+  const [discarding, setDiscarding] = useState(false);
+  const close = () => (hasUnsavedChanges() ? setDiscarding(true) : onClose());
   return (
-    <Sheet open={leadId !== null} onOpenChange={(o) => !o && onClose()}>
+    <Sheet open={leadId !== null} onOpenChange={(o) => !o && close()}>
       <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
         {leadId !== null && <DrawerBody leadId={leadId} staff={staff} onClose={onClose} />}
+        <ConfirmDialog
+          open={discarding}
+          onOpenChange={setDiscarding}
+          title="Discard your changes?"
+          description="They have not been saved."
+          confirmLabel="Discard"
+          destructive
+          onConfirm={onClose}
+        />
       </SheetContent>
     </Sheet>
   );
@@ -95,6 +107,16 @@ function DrawerBody({
     setTags(lead.tags.join(", "));
     setFollow(isoToDateInput(lead.followUpAt));
   }, [lead]);
+
+  useUnsavedChanges(
+    lead !== undefined &&
+      (note.trim() !== "" ||
+        status !== lead.status ||
+        priority !== lead.priority ||
+        assignee !== (lead.assignedTo ?? "") ||
+        parseList(tags).join() !== lead.tags.join() ||
+        follow !== isoToDateInput(lead.followUpAt)),
+  );
 
   if (query.isPending)
     return (

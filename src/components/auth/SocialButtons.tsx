@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { PROVIDER_LABEL, startUrl, useProviders } from "@/lib/oauth";
-import type { ProviderId } from "@/lib/oauth";
+import type { EnabledProvider, ProviderId } from "@/lib/oauth";
 
 /** Official-style marks, drawn inline so no third-party image or script is ever loaded on the sign-in page. */
 export function ProviderIcon({
@@ -76,11 +76,14 @@ export function ProviderIcon({
 export function SocialButtons({
   mode,
   next,
+  initial,
 }: {
   mode: "signin" | "signup";
   next?: string | undefined;
+  /** The list the server already read, so the buttons are in the first HTML. */
+  initial?: EnabledProvider[] | undefined;
 }) {
-  const providers = useProviders();
+  const providers = useProviders(initial);
   if (providers.length === 0) return null;
   const verb = mode === "signin" ? "Sign in" : "Sign up";
   return (

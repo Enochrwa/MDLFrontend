@@ -28,8 +28,8 @@ function ProjectPage() {
   if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
   if (query.isPending) return <PageSkeleton />;
   const project = query.data.project;
-  // Keyed by version, so every panel starts from the saved values after each save instead of keeping stale drafts.
-  const key = `${project.id}-${String(project.version)}`;
+  // Each panel is keyed by its own saved values: saving one restarts it and leaves the unsaved edits in the others.
+  const saved = (...values: unknown[]) => JSON.stringify([project.id, ...values]);
 
   return (
     <>
@@ -45,13 +45,21 @@ function ProjectPage() {
         actions={<StatusBadge value={project.stage === "closed" ? "closed" : project.status} />}
       />
       <div className="grid gap-5">
-        <StagePanel key={key} project={project} />
+        <StagePanel key={`stage-${String(project.version)}`} project={project} />
         <ClientPanel project={project} canEdit={canEdit} />
-        <ScopePanel key={`scope-${key}`} project={project} canEdit={canEdit} />
-        <PricingPanel key={`price-${key}`} project={project} canEdit={canEdit} />
-        <MilestonesPanel key={`ms-${key}`} project={project} canEdit={canEdit} />
+        <ScopePanel key={saved("scope", project.scope)} project={project} canEdit={canEdit} />
+        <PricingPanel
+          key={saved("price", project.estimate, project.pricing, project.status)}
+          project={project}
+          canEdit={canEdit}
+        />
+        <MilestonesPanel
+          key={saved("ms", project.milestones)}
+          project={project}
+          canEdit={canEdit}
+        />
         <PeoplePanel
-          key={`people-${key}`}
+          key={saved("people", project.ownerId, project.memberIds)}
           project={project}
           staff={staff.data?.items ?? []}
           canEdit={canEdit}

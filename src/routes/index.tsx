@@ -110,7 +110,7 @@ function UnlockDemo() {
 }
 
 const tones = [
-  "bg-primary text-primary-foreground md:col-span-4",
+  "brand-surface bg-primary text-primary-foreground md:col-span-4",
   "bg-accent/15 md:col-span-2",
   "bg-muted md:col-span-2",
   "border border-border bg-card md:col-span-4",
@@ -120,7 +120,7 @@ function Home() {
   const { t } = useLocale();
   return (
     <>
-      <section className="bg-primary text-primary-foreground">
+      <section className="brand-surface bg-primary text-primary-foreground">
         <div className="container-mdl grid items-center gap-12 py-14 md:py-20 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="animate-rise">
             <p className="eyebrow">{t("home.eyebrow")}</p>
@@ -238,7 +238,7 @@ function Home() {
         </div>
       </section>
 
-      <section className="relative overflow-hidden bg-primary text-primary-foreground">
+      <section className="brand-surface relative overflow-hidden bg-primary text-primary-foreground">
         <div className="absolute inset-0 opacity-40" aria-hidden="true">
           <Pattern cell={56} progress={0.4} />
         </div>

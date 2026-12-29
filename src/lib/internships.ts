@@ -76,7 +76,7 @@ export const APPLICANT_STATUS_TEXT: Record<ApplicationStatus, { label: string; h
   },
   interview: {
     label: "Interview stage",
-    help: "We would like to talk to you. We will contact you about the time.",
+    help: "We would like to talk to you.",
   },
   offered: {
     label: "Offer made",
@@ -181,6 +181,7 @@ export interface PublicPosting {
 }
 
 export interface ApplicantApplication {
+  interview?: Interview;
   answers?: LabelledAnswer[];
   id: string;
   posting: { id: string; slug: string; title: string; department: Department } | null;
@@ -546,6 +547,11 @@ export const internshipsApi = {
       `/internships/${encodeURIComponent(slug)}/apply`,
       input,
     ),
+  myDrafts: () =>
+    request<{ items: { slug: string; title: string; updatedAt: string }[] }>(
+      "GET",
+      "/internships/drafts/me",
+    ),
   myApplications: () =>
     request<{ items: ApplicantApplication[] }>("GET", "/internships/applications/me"),
   withdraw: (id: string) =>
@@ -815,6 +821,7 @@ export const AGREEMENT_DRAFT = {
 // ------------------------------------------------------------- staff (admin) DTOs
 
 export interface AdminPosting extends PublicPosting {
+  criteria: { id: string; label: string }[];
   status: "draft" | "published" | "closed";
   supervisorIds: string[];
   supervisors: { id: string; name: string }[];
@@ -823,7 +830,32 @@ export interface AdminPosting extends PublicPosting {
   publishedAt?: string;
 }
 
+export interface Interview {
+  at: string;
+  mode: "onsite" | "online" | "phone";
+  where: string;
+  note?: string;
+}
+
+export interface ScorecardView {
+  by: string;
+  at: string;
+  scores: { criterionId: string; score: number }[];
+}
+
 export interface AdminApplication {
+  reviewerIds: string[];
+  tags: string[];
+  scoring: {
+    criteria: { id: string; label: string }[];
+    mine: ScorecardView | null;
+    others: ScorecardView[];
+    hidden: boolean;
+    count: number;
+    average?: number;
+  };
+  awaitingReply: boolean;
+  interview?: Interview;
   answers?: LabelledAnswer[];
   profile?: {
     headline: string;

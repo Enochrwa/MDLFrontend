@@ -10,10 +10,12 @@ import {
   FilterBar,
   PageHeader,
   Pagination,
+  SearchInput,
   SelectFilter,
   StatusBadge,
 } from "@/components/admin/ui";
 import { adminApi, formatDate, useAdminAction, useAdminQuery } from "@/lib/admin";
+import { useUrlFilters } from "@/lib/url-filters";
 import type { Page, StaffCertificate } from "@/lib/admin";
 
 export const Route = createFileRoute("/admin/certificates")({ component: CertificatesPage });
@@ -23,11 +25,13 @@ const PAGE_SIZE = 25;
 function CertificatesPage() {
   const canManage = useCan("certificates:manage");
   const { run, busy } = useAdminAction();
-  const [status, setStatus] = useState("");
-  const [page, setPage] = useState(1);
+  const { get, set, page, setPage } = useUrlFilters();
+  const q = get("q");
+  const status = get("status", ["valid", "revoked"]);
   const [target, setTarget] = useState<StaffCertificate | null>(null);
   const query = useAdminQuery<Page<StaffCertificate>>("/certificates", {
     status,
+    q,
     page,
     pageSize: PAGE_SIZE,
   });
@@ -37,20 +41,16 @@ function CertificatesPage() {
         title="Certificates"
         description="Certificates issued to learners. Revoking one makes its public page answer “not verified”."
       />
-      <FilterBar
-        active={status !== ""}
-        onReset={() => {
-          setStatus("");
-          setPage(1);
-        }}
-      >
+      <FilterBar active={q + status !== ""} onReset={() => set({ q: "", status: "" })}>
+        <SearchInput
+          value={q}
+          label="Learner or course starts with"
+          onSearch={(v) => set({ q: v })}
+        />
         <SelectFilter
           label="Status"
           value={status}
-          onChange={(v) => {
-            setStatus(v);
-            setPage(1);
-          }}
+          onChange={(v) => set({ status: v })}
           options={["valid", "revoked"]}
         />
       </FilterBar>
@@ -65,7 +65,7 @@ function CertificatesPage() {
             rowKey={(c) => c.id}
             empty={
               <EmptyState
-                title="No certificates yet"
+                title={q + status ? "No certificates match" : "No certificates yet"}
                 text="They appear when learners finish a course."
               />
             }

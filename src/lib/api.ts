@@ -125,6 +125,7 @@ export async function request<T>(
   path: string,
   body?: unknown,
   humanToken?: string,
+  options: { keepalive?: boolean } = {},
 ): Promise<ApiResult<T>> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -133,6 +134,7 @@ export async function request<T>(
       method,
       credentials: "include",
       signal: controller.signal,
+      ...(options.keepalive ? { keepalive: true } : {}),
       headers: {
         Accept: "application/json",
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
@@ -239,6 +241,8 @@ export interface Notifications {
   email: boolean;
   inApp: boolean;
   push: boolean;
+  leadDigest?: boolean;
+  reviewDigest?: boolean;
 }
 
 export interface RegisterInput {

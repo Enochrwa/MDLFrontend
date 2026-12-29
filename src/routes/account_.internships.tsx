@@ -9,7 +9,7 @@ import { AlertForm } from "@/components/internships/AlertForm";
 import { ProfileForm } from "@/components/internships/ProfileForm";
 import { SavedList } from "@/components/internships/SavedList";
 import { authHead } from "@/components/auth/helpers";
-import { KEYS, internshipsApi } from "@/lib/internships";
+import { KEYS, dateText, internshipsApi } from "@/lib/internships";
 import { useSession } from "@/lib/session";
 
 export const Route = createFileRoute("/account_/internships")({
@@ -30,6 +30,15 @@ function MyInternshipsPage() {
     enabled,
     queryFn: async () => {
       const r = await internshipsApi.myApplications();
+      if (!r.ok) throw new Error(r.reason);
+      return r.data.items;
+    },
+  });
+  const drafts = useQuery({
+    queryKey: ["internships", "drafts"],
+    enabled,
+    queryFn: async () => {
+      const r = await internshipsApi.myDrafts();
       if (!r.ok) throw new Error(r.reason);
       return r.data.items;
     },
@@ -62,6 +71,31 @@ function MyInternshipsPage() {
                 <PlacementCard key={p.id} placement={p} />
               ))}
             </div>
+          </section>
+        )}
+
+        {drafts.isError && (
+          <p role="alert" className="text-sm text-destructive">
+            We could not load your unfinished applications. Please reload the page.
+          </p>
+        )}
+        {drafts.data && drafts.data.length > 0 && (
+          <section aria-labelledby="drafts-heading">
+            <h2 id="drafts-heading" className="text-2xl font-bold text-primary">
+              Unfinished applications
+            </h2>
+            <ul className="mt-4 space-y-2">
+              {drafts.data.map((d) => (
+                <li key={d.slug}>
+                  <Link to="/internships/$slug" params={{ slug: d.slug }} className="underline">
+                    Continue: {d.title}
+                  </Link>{" "}
+                  <span className="text-sm text-muted-foreground">
+                    saved {dateText(d.updatedAt)}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 

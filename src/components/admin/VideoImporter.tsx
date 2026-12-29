@@ -462,7 +462,7 @@ function UploadPane({
           dragging ? "border-accent bg-accent/10" : "border-border bg-muted/30"
         }`}
       >
-        <span className="grid h-12 w-12 place-items-center rounded-xl bg-primary text-accent">
+        <span className="grid h-12 w-12 place-items-center rounded-xl brand-surface bg-primary text-accent">
           <HardDriveUpload className="h-6 w-6" aria-hidden />
         </span>
         <p className="mt-3 text-sm font-semibold">Drop videos here</p>

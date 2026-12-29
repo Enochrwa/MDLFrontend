@@ -22,6 +22,7 @@ import {
 } from "@/components/admin/ui";
 import { adminApi, formatDate, useAdminAction } from "@/lib/admin";
 import { useProjectSave } from "./useProjectSave";
+import { useUnsavedChanges } from "@/lib/unsaved";
 import type { ApiResult } from "@/lib/api";
 import { BASE_URL, requestFile } from "@/lib/api";
 import {
@@ -53,6 +54,8 @@ import type {
   Stage,
   StaffOption,
 } from "@/lib/delivery";
+
+const differs = (a: unknown, b: unknown) => JSON.stringify(a) !== JSON.stringify(b);
 
 const who = (p: ProjectDetail, id: string | undefined): string =>
   id === undefined ? "-" : (p.staffNames[id] ?? "Former staff member");
@@ -251,7 +254,8 @@ export function ClientPanel({ project, canEdit }: { project: ProjectDetail; canE
                 success: "The client's data was erased.",
                 refresh: ["/projects"],
               });
-              if (r.ok) void navigate({ to: "/admin/projects" });
+              // The record is gone, so there is nothing left to warn about.
+              if (r.ok) void navigate({ to: "/admin/projects", ignoreBlocker: true });
             }}
           />
         </div>
@@ -266,6 +270,9 @@ export function ScopePanel({ project, canEdit }: { project: ProjectDetail; canEd
   const { save, busy } = useProjectSave(project);
   const [inc, setInc] = useState(fromLines(project.scope.included));
   const [exc, setExc] = useState(fromLines(project.scope.excluded));
+  useUnsavedChanges(
+    differs([toLines(inc), toLines(exc)], [project.scope.included, project.scope.excluded]),
+  );
   return (
     <Panel
       title="Scope"
@@ -316,6 +323,17 @@ export function PricingPanel({ project, canEdit }: { project: ProjectDetail; can
   const [price, setPrice] = useState(project.pricing.quotedPriceRwf?.toString() ?? "");
   const [status, setStatus] = useState(project.status);
   const profit = project.expectedProfitRwf;
+  useUnsavedChanges(
+    differs(
+      [status, parseAmount(hours), parseAmount(cost), parseAmount(price)],
+      [
+        project.status,
+        project.estimate.hours,
+        project.estimate.internalCostRwf,
+        project.pricing.quotedPriceRwf,
+      ],
+    ),
+  );
   const submit = () => {
     const h = parseAmount(hours);
     const c = parseAmount(cost);
@@ -415,6 +433,9 @@ export function PeoplePanel({
   const { save, busy } = useProjectSave(project);
   const [owner, setOwner] = useState(project.ownerId ?? "");
   const [members, setMembers] = useState<string[]>(project.memberIds);
+  useUnsavedChanges(
+    differs([owner, [...members].sort()], [project.ownerId ?? "", [...project.memberIds].sort()]),
+  );
   const toggle = (id: string) =>
     setMembers((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]));
   return (
@@ -495,6 +516,12 @@ export function MilestonesPanel({
   const amounts = rows.map((r) => parseAmount(r.amount));
   const total = amounts.reduce<number>((n, a) => n + (typeof a === "number" ? a : 0), 0);
   const price = project.pricing.quotedPriceRwf;
+  useUnsavedChanges(
+    differs(
+      rows.map((r, i) => [r.title.trim(), amounts[i], r.dueOn, r.status]),
+      project.milestones.map((m) => [m.title, m.amountRwf, m.dueOn ?? "", m.status]),
+    ),
+  );
   const over = price !== undefined && total > price;
   const submit = () => {
     const out: Milestone[] = [];
@@ -815,6 +842,7 @@ export function NotesPanel({ project, canEdit }: { project: ProjectDetail; canEd
   const { run, busy } = useAdminAction();
   const [text, setText] = useState("");
   const [kind, setKind] = useState<"note" | "issue">("note");
+  useUnsavedChanges(text.trim() !== "");
   return (
     <Panel
       title="Notes and issues"

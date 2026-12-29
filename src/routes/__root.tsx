@@ -10,6 +10,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { LocaleProvider, TranslationNotice } from "@/lib/locale";
+import { THEME_SCRIPT } from "@/lib/theme";
 import { useEffect } from "react";
 import type { ReactNode } from "react";
 
@@ -17,6 +18,7 @@ import appCss from "../styles.css?url";
 import { FIRST_PAINT_FONTS } from "@/lib/fonts";
 import { SiteHeader, SiteFooter } from "@/components/site/Layout";
 import { Toaster } from "@/components/ui/sonner";
+import { OfflineSync } from "@/components/offline/OfflineSync";
 import { FeedbackWidget } from "@/components/site/FeedbackWidget";
 
 function NotFoundComponent() {
@@ -98,6 +100,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Technology solutions, digital training, internships and corporate programs in Rwanda.",
       },
       { name: "author", content: "Minds Digital Legacy" },
+      { name: "theme-color", content: "#14213d" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -117,8 +120,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
     ],
-    scripts: [{ children: HOLD_SUBMITS_UNTIL_READY }],
+    scripts: [{ children: THEME_SCRIPT }, { children: HOLD_SUBMITS_UNTIL_READY }],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -128,7 +132,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    // The theme script sets a class on <html> before React starts; that difference is expected.
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
@@ -160,6 +165,7 @@ function RootComponent() {
         <SiteFooter />
         <FeedbackWidget />
         <Toaster />
+        <OfflineSync />
       </LocaleProvider>
     </QueryClientProvider>
   );

@@ -54,6 +54,7 @@ export interface Overview {
     byStatus: Record<string, number>;
     byKind: Record<string, number>;
     overdueFollowUps: number;
+    waitingForReply: number;
   };
   referrals: {
     funnel: {
@@ -159,6 +160,7 @@ export const LEAD_KINDS = [
   "partner_inquiry",
   "course_interest",
   "internship_interest",
+  "career_application",
 ] as const;
 export type LeadKind = (typeof LEAD_KINDS)[number];
 
@@ -1088,6 +1090,8 @@ export interface HealthMetric {
   note: string;
 }
 export interface Readout {
+  /** Sprint 23. An older API does not send it. */
+  weakLessons?: { course: string; lesson: string; yes: number; no: number; stuck: number }[];
   generatedAt: string;
   days: number;
   accounts: { registered: number; verified: number; verifiedRate: number | null };
@@ -1123,6 +1127,17 @@ export interface Readout {
 }
 
 // ---------------------------------------------------------------- quizzes and assignments (Sprint 8)
+
+/** A learner with no quiz attempts left (Sprint 17). */
+export interface Lockout {
+  userId: string;
+  learnerName: string;
+  course: { id: string; title: string };
+  lesson: { id: string; title: string };
+  attemptsUsed: number;
+  bestScorePercent: number;
+  lastAttemptAt: string;
+}
 
 export const emptyQuiz = (): QuizDraft => ({
   passMarkPercent: 70,

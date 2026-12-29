@@ -98,15 +98,10 @@ export function toLeadPayload(form: FormKey, s: Submission): Record<string, unkn
       });
     case "careers":
       return omitEmpty({
-        kind: "contact",
+        kind: "career_application",
         ...common,
-        message: compose(
-          [
-            ["Career interest", v["area"]],
-            ["Portfolio", v["portfolio"]],
-          ],
-          v["about"],
-        ),
+        interest: v["area"],
+        message: compose([["Portfolio", v["portfolio"]]], v["about"]),
       });
     case "services":
       return omitEmpty({
