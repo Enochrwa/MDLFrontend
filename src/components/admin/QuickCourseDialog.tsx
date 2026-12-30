@@ -174,7 +174,7 @@ export function QuickCourseDialog({
                   onChange={(e) => setAccess(e.target.value as typeof access)}
                 >
                   <option value="open">Everyone with an account</option>
-                  <option value="referral">Unlocked by inviting 3 friends</option>
+                  <option value="referral">Unlocked by inviting friends</option>
                   <option value="code">Unlocked with a code</option>
                 </select>
               </Field>

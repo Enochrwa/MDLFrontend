@@ -51,6 +51,19 @@ export interface SitemapEntry {
 /** The guides are part of the site's own code, so they are listed without asking the API (and cannot go missing with it). */
 export const guideEntries = (): SitemapEntry[] => GUIDE_PATHS.map((path) => ({ path }));
 
+/** The help pages are plain files in public/docs (scripts/build-help.mjs), so they have no route file either. */
+export const helpEntries = (): SitemapEntry[] =>
+  [
+    "index",
+    "getting-around",
+    "account",
+    "courses",
+    "invites",
+    "internships",
+    "organisations",
+    "services",
+  ].map((name) => ({ path: `/docs/${name}.html` }));
+
 export function escapeXml(value: string): string {
   return value
     .replace(/&/g, "&amp;")

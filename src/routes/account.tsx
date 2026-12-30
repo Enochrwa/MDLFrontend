@@ -79,6 +79,9 @@ function Signed({ user }: { user: Profile }) {
         <Button asChild variant="outline">
           <Link to="/account/internships">My internships</Link>
         </Button>
+        <Button asChild variant="outline">
+          <Link to="/account/organisations">My groups</Link>
+        </Button>
         {user.roles.includes("supervisor") && (
           <Button asChild variant="outline">
             <Link to="/supervisor">Supervisor view</Link>

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Eye, PlayCircle, BookOpen } from "lucide-react";
@@ -86,7 +87,37 @@ export const Route = createFileRoute("/courses/$slug/")({
   notFoundComponent: CourseNotFound,
 });
 
+/**
+ * An archived course has no public page, but someone already enrolled keeps their lessons. Give them the way back.
+ */
 function CourseNotFound() {
+  const { slug } = Route.useParams();
+  const session = useSession();
+  const enrolment = useQuery({
+    queryKey: ["enrolment", slug],
+    enabled: session.status === "authenticated",
+    retry: false,
+    queryFn: async () => {
+      const r = await academyApi.enrolment(slug);
+      if (!r.ok) throw new Error(r.reason);
+      return r.data.enrolment;
+    },
+  });
+  const resume = enrolment.data?.continueLesson?.slug;
+  if (enrolment.data && resume)
+    return (
+      <div className="container-mdl py-16">
+        <h1 className="text-2xl font-bold text-primary">This course is no longer offered</h1>
+        <p className="mt-2 text-muted-foreground">
+          New learners cannot join, but you are enrolled and can carry on where you left off.
+        </p>
+        <Button asChild variant="gold" className="mt-6">
+          <Link to="/courses/$slug/learn/$lessonSlug" params={{ slug, lessonSlug: resume }}>
+            Continue
+          </Link>
+        </Button>
+      </div>
+    );
   return (
     <div className="container-mdl py-16">
       <h1 className="text-2xl font-bold text-primary">Course not found</h1>
@@ -107,6 +138,10 @@ function CoursePage() {
   const session = useSession();
   const navigate = useNavigate();
   const client = useQueryClient();
+  // The server cannot know who is signed in. The header may have answered that before this page hydrates, so the
+  // first client render has to match the server's.
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
 
   const course = useQuery({
     queryKey: ["course", slug],
@@ -138,6 +173,17 @@ function CoursePage() {
     },
     onSuccess: async (e) => {
       client.setQueryData(["enrolment", slug], e);
+      await client.invalidateQueries({ queryKey: ["learning"] });
+    },
+  });
+  const leave = useMutation({
+    mutationFn: async () => {
+      const r = await academyApi.withdraw(slug);
+      if (!r.ok) throw new Error(r.reason);
+    },
+    onSuccess: async () => {
+      enrol.reset();
+      client.setQueryData(["enrolment", slug], null);
       await client.invalidateQueries({ queryKey: ["learning"] });
     },
   });
@@ -305,8 +351,31 @@ function CoursePage() {
                     </Link>
                   </Button>
                 ) : null}
+                {mine.status === "active" ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full"
+                    disabled={leave.isPending}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          "Leave this course? Your progress is kept if you enrol again while it is offered.",
+                        )
+                      )
+                        leave.mutate();
+                    }}
+                  >
+                    Leave course
+                  </Button>
+                ) : null}
+                {leave.isError ? (
+                  <p role="alert" className="text-sm text-destructive">
+                    {failureText(leave.error.message)}
+                  </p>
+                ) : null}
               </>
-            ) : session.status === "authenticated" ? (
+            ) : hydrated && session.status === "authenticated" ? (
               <Button
                 variant="gold"
                 className="w-full"
@@ -319,7 +388,7 @@ function CoursePage() {
               <Button
                 variant="gold"
                 className="w-full"
-                disabled={session.status === "loading"}
+                disabled={!hydrated || session.status === "loading"}
                 onClick={() => void navigate({ to: "/login" })}
               >
                 Sign in to enrol

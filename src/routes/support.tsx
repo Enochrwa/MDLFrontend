@@ -87,6 +87,16 @@ function SupportPage() {
               </details>
             ))}
           </div>
+          <p className="mt-4 text-sm">
+            Want step-by-step instructions?{" "}
+            <a
+              href="/docs/index.html"
+              className="font-semibold text-primary underline decoration-accent underline-offset-4"
+            >
+              Read the documentation
+            </a>
+            .
+          </p>
         </div>
 
         <aside className="space-y-4">

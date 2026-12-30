@@ -7,7 +7,15 @@ import { embedUrl, thumbnailUrl, watchUrl } from "@/lib/youtube";
  * YouTube script, cookie or iframe, which keeps lessons fast on mobile data. The referrer policy is
  * deliberately not "no-referrer": YouTube rejects embeds that send none.
  */
-export function YouTubeFacade({ videoId, title }: { videoId: string; title: string }) {
+export function YouTubeFacade({
+  videoId,
+  title,
+  hasTranscript = false,
+}: {
+  videoId: string;
+  title: string;
+  hasTranscript?: boolean | undefined;
+}) {
   const [playing, setPlaying] = useState(false);
   const src = embedUrl(videoId);
   const thumb = thumbnailUrl(videoId);
@@ -54,7 +62,7 @@ export function YouTubeFacade({ videoId, title }: { videoId: string; title: stri
         <a href={watch} target="_blank" rel="noopener noreferrer" className="underline">
           Watch on YouTube
         </a>
-        . The transcript below has the same content.
+        .{hasTranscript ? " The transcript below has the same content." : null}
       </p>
     </div>
   );

@@ -6,6 +6,8 @@ import { failureText, inputClass, problemMap } from "@/components/auth/helpers";
 import { SKILL_LEVELS, SKILL_LEVEL_LABEL, api, avatarUrl } from "@/lib/api";
 import type { Profile, ProfilePatch, SkillLevel } from "@/lib/api";
 import { LANGUAGE_LABEL, parseTags, timeZoneOptions, usernameProblem } from "@/lib/profile";
+import { resolveLocale } from "@/lib/i18n";
+import { useLocale } from "@/lib/locale-context";
 import { isCountryCode } from "@/lib/countries";
 import { useRefreshSession } from "@/lib/session";
 import { AboutYouFields } from "./AboutYouFields";
@@ -154,6 +156,7 @@ function DetailsForm({ user }: { user: Profile }) {
     categories: user.categories,
   });
   const [language, setLanguage] = useState(user.language);
+  const { setLocale } = useLocale();
   const [timeZone, setTimeZone] = useState(user.timeZone);
   const [phone, setPhone] = useState(user.phone ?? "");
   const [city, setCity] = useState(user.city ?? "");
@@ -221,6 +224,9 @@ function DetailsForm({ user }: { user: Profile }) {
     const r = await api.users.updateProfile(changes);
     setBusy(false);
     if (r.ok) {
+      // Saving a language the site has switches the site to it straight away.
+      const chosen = changes.language === undefined ? null : resolveLocale(changes.language);
+      if (chosen !== null) setLocale(chosen);
       await refresh();
       return setMessage({ kind: "success", text: "Your details were saved." });
     }
@@ -278,11 +284,14 @@ function DetailsForm({ user }: { user: Profile }) {
             onChange={(e) => setLanguage(e.target.value as typeof language)}
             className={inputClass}
           >
-            {Object.entries(LANGUAGE_LABEL).map(([code, label]) => (
-              <option key={code} value={code}>
-                {label}
-              </option>
-            ))}
+            {Object.entries(LANGUAGE_LABEL)
+              // There is no French site yet: offer it only to someone who already has it saved.
+              .filter(([code]) => code !== "fr" || user.language === "fr")
+              .map(([code, label]) => (
+                <option key={code} value={code}>
+                  {label}
+                </option>
+              ))}
           </select>
         </Field>
         <Field label="Time zone">

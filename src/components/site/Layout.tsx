@@ -340,6 +340,11 @@ export function SiteFooter() {
                 Impact
               </Link>
             </li>
+            <li>
+              <Link to="/members" className="hover:text-accent">
+                Members
+              </Link>
+            </li>
           </ul>
         </div>
         <div>
@@ -391,6 +396,10 @@ export function SiteFooter() {
         <Link to="/support" className="underline hover:text-accent">
           Help
         </Link>
+        {" · "}
+        <a href="/docs/index.html" className="underline hover:text-accent">
+          Documentation
+        </a>
         {" · "}
         <Link to="/status" className="underline hover:text-accent">
           Status

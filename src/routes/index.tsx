@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { referralApi } from "@/lib/referrals";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Check, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -53,27 +54,34 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const NEEDED = 3;
+/** Used until the live number arrives, and if the API cannot be reached. */
+const DEFAULT_NEEDED = 3;
 
 /** A hands-on preview of the free-training loop: each friend you "add" lights more of the pattern. */
 function UnlockDemo() {
   const [friends, setFriends] = useState(0);
-  const done = friends >= NEEDED;
+  const [needed, setNeeded] = useState(DEFAULT_NEEDED);
+  useEffect(() => {
+    void referralApi.site().then((r) => {
+      if (r.ok && r.data.referralThreshold) setNeeded(r.data.referralThreshold);
+    });
+  }, []);
+  const done = friends >= needed;
   return (
     <div className="relative min-h-[26rem] overflow-hidden rounded-3xl border border-primary-foreground/15 lg:min-h-[32rem]">
-      <Pattern interactive cell={52} progress={friends / NEEDED} className="absolute inset-0" />
+      <Pattern interactive cell={52} progress={friends / needed} className="absolute inset-0" />
       <div className="absolute inset-x-4 bottom-4 rounded-2xl bg-primary/95 p-5 text-primary-foreground shadow-2xl backdrop-blur sm:inset-x-6 sm:bottom-6">
         <p className="font-display text-lg font-semibold">
           {done ? "Courses unlocked." : "Try the unlock."}
         </p>
         <p className="mt-1 text-sm text-primary-foreground/75">
           {done
-            ? "That is all it takes: three friends who verify their email."
-            : `Invite ${NEEDED} friends and the free courses open for you. Add one and watch.`}
+            ? `That is all it takes: ${needed} friends who verify their email.`
+            : `Invite ${needed} friends and the free courses open for you. Add one and watch.`}
         </p>
         <div className="mt-4 flex items-center gap-4">
           <ol className="flex gap-2" aria-label="Friends added">
-            {Array.from({ length: NEEDED }, (_, i) => (
+            {Array.from({ length: needed }, (_, i) => (
               <li
                 key={i}
                 className={`grid h-9 w-9 rotate-45 place-items-center rounded-md border-2 transition-colors duration-300 ${i < friends ? "border-accent bg-accent text-accent-foreground" : "border-primary-foreground/30"}`}
@@ -83,7 +91,7 @@ function UnlockDemo() {
             ))}
           </ol>
           <p aria-live="polite" className="text-sm text-primary-foreground/80">
-            {friends} of {NEEDED} friends joined
+            {friends} of {needed} friends joined
           </p>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">

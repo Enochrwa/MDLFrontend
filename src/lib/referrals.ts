@@ -3,6 +3,8 @@ import { request } from "./api";
 export interface SiteInfo {
   registrationOpen: boolean;
   referralEnabled: boolean;
+  /** Friends needed to unlock, as set by staff. */
+  referralThreshold?: number;
   announcement: string | null;
 }
 

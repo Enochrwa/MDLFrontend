@@ -100,9 +100,13 @@ export default defineConfig(({ command, mode }) => {
               preset: BUILD_PRESET,
               // Vercel and Cloudflare compress for us; a plain Node host (also used by tests) does not.
               ...(BUILD_PRESET === "node-server" ? { compressPublicAssets: true } : {}),
-              ...(API_PROXY_TARGET === ""
-                ? {}
-                : { routeRules: { "/api/**": { proxy: `${API_PROXY_TARGET}/api/**` } } }),
+              routeRules: {
+                // The help pages are plain files (public/docs); this gives them a short address.
+                "/docs": { redirect: "/docs/index.html" },
+                ...(API_PROXY_TARGET === ""
+                  ? {}
+                  : { "/api/**": { proxy: `${API_PROXY_TARGET}/api/**` } }),
+              },
             }),
           ]
         : []),

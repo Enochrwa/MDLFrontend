@@ -5,6 +5,7 @@ import {
   STATIC_PUBLIC_PAGES,
   buildSitemapXml,
   guideEntries,
+  helpEntries,
   loadDynamicEntries,
 } from "@/lib/sitemap";
 
@@ -15,7 +16,12 @@ export const Route = createFileRoute("/sitemap.xml")({
         // The request's own address (the /api forwarder) is the last resort when nothing is configured.
         const dynamic = await loadDynamicEntries(serverApiOrigin() || new URL(request.url).origin);
         const xml = buildSitemapXml(
-          [...STATIC_PUBLIC_PAGES.map((path) => ({ path })), ...guideEntries(), ...dynamic.entries],
+          [
+            ...STATIC_PUBLIC_PAGES.map((path) => ({ path })),
+            ...guideEntries(),
+            ...helpEntries(),
+            ...dynamic.entries,
+          ],
           SITE,
         );
         if (xml === undefined) {

@@ -9,6 +9,7 @@ import {
   translate,
 } from "./i18n";
 import type { Locale } from "./i18n";
+import { useSession } from "./session";
 import { LocaleCtx, useLocale } from "./locale-context";
 import type { LocaleContext } from "./locale-context";
 
@@ -48,6 +49,27 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     [locale, setLocale],
   );
   return <LocaleCtx.Provider value={value}>{children}</LocaleCtx.Provider>;
+}
+
+/**
+ * On a device with no saved choice, a signed-in person gets the language from their account. A choice made on
+ * this device still wins.
+ */
+export function AccountLanguage() {
+  const session = useSession();
+  const { setLocale } = useLocale();
+  const preferred =
+    session.status === "authenticated" ? resolveLocale(session.user.language) : null;
+  useEffect(() => {
+    if (preferred === null) return;
+    try {
+      if (window.localStorage.getItem(LOCALE_KEY) !== null) return;
+    } catch {
+      return;
+    }
+    setLocale(preferred);
+  }, [preferred, setLocale]);
+  return null;
 }
 
 /** Two buttons, one per language. The current one is marked for assistive technology. */

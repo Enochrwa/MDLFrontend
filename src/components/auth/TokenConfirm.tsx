@@ -23,7 +23,7 @@ export function TokenConfirm({
   prompt: string;
   buttonLabel: string;
   successText: string;
-  retryTo: "/resend-verification" | "/forgot-password";
+  retryTo: "/resend-verification" | "/forgot-password" | "/account";
 }) {
   const navigate = useNavigate();
   const [held] = useState(token);

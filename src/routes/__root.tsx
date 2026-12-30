@@ -9,7 +9,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { LocaleProvider, TranslationNotice } from "@/lib/locale";
+import { AccountLanguage, LocaleProvider, TranslationNotice } from "@/lib/locale";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { useEffect } from "react";
 import type { ReactNode } from "react";
@@ -155,6 +155,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <LocaleProvider>
+        <AccountLanguage />
         <TranslationNotice />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <AnnouncementBanner />

@@ -1,0 +1,68 @@
+:root {
+  color-scheme: light dark;
+  --bg: #fff;
+  --fg: #14213d;
+  --muted: #4b5563;
+  --line: #d1d5db;
+  --link: #1d4ed8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --fg: #f1f5f9;
+    --muted: #cbd5e1;
+    --line: #475569;
+    --link: #93c5fd;
+  }
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font:
+    1rem/1.6 system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+header,
+main {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+header {
+  border-bottom: 1px solid var(--line);
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 0.75rem;
+}
+a {
+  color: var(--link);
+}
+[aria-current] {
+  font-weight: 700;
+  text-decoration: none;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+}
+h2 {
+  margin-top: 2rem;
+}
+.summary {
+  color: var(--muted);
+}
+figure {
+  margin: 1rem 0;
+}
+img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}

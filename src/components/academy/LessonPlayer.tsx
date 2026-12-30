@@ -10,6 +10,7 @@ type Props = {
   onEnded?: (() => void) | undefined;
   /** Where the learner stopped last time, in seconds. Uploaded videos only. */
   startAt?: number | undefined;
+  hasTranscript?: boolean | undefined;
   /** Called while an uploaded video plays. `leaving` is true when the page is being hidden or closed. */
   onPosition?: ((positionSec: number, leaving: boolean) => void) | undefined;
 };
@@ -19,8 +20,9 @@ type Props = {
  * browser's own player with a short-lived link; when the learner watches to the end, `onEnded` lets the page mark
  * the lesson complete for them.
  */
-export function LessonPlayer({ video, title, onEnded, startAt, onPosition }: Props) {
-  if (video.provider === "youtube") return <YouTubeFacade videoId={video.videoId} title={title} />;
+export function LessonPlayer({ video, title, onEnded, startAt, onPosition, hasTranscript }: Props) {
+  if (video.provider === "youtube")
+    return <YouTubeFacade videoId={video.videoId} title={title} hasTranscript={hasTranscript} />;
   return (
     <UploadedPlayer
       video={video}

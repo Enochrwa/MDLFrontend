@@ -129,6 +129,20 @@ export function ApplyForm({
     );
   }
 
+  if (applied !== null) {
+    return (
+      <Panel>
+        <h2 className="text-xl font-bold text-primary">You withdrew this application</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          An internship can only be applied to once. Other open internships are still available.
+        </p>
+        <Button asChild variant="outline" className="mt-4">
+          <Link to="/internships">See open internships</Link>
+        </Button>
+      </Panel>
+    );
+  }
+
   return <LoadedForm posting={posting} user={user} onDone={() => setDone(true)} />;
 }
 

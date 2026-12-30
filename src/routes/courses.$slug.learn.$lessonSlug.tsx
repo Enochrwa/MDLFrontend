@@ -169,6 +169,7 @@ function LessonPage() {
                 onPosition={l.canTrackProgress ? savePosition : undefined}
                 video={l.video}
                 title={l.title}
+                hasTranscript={Boolean(l.transcript)}
                 onEnded={canTrack && !done ? () => complete.mutate(true) : undefined}
               />
             </div>

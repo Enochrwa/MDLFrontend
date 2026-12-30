@@ -32,6 +32,8 @@ function buildSchema(form: FormKey, fields: Field[]) {
     let s = z.string().trim().max(max, `Please keep this under ${max} characters`);
     if (f.type === "email") s = s.email("Enter a valid email");
     if (f.type === "tel") s = s.regex(PHONE, "Enter a valid phone number");
+    // The API refuses a message under 10 characters, so say so here rather than after sending.
+    if (f.type === "textarea" && f.required) s = s.min(10, "Please write at least 10 characters");
     shape[f.name] = f.required ? s.min(1, `${f.label} is required`) : s.or(z.literal(""));
   }
   shape["consent"] = z.boolean().refine((v) => v, "Please accept the privacy notice to continue");

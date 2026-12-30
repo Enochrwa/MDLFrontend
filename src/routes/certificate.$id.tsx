@@ -49,6 +49,17 @@ function CertificatePage() {
     },
   });
   const own = mine.data?.find((c) => c.publicId === id);
+  // Hiding takes the public page away from other people only: the owner still sees the certificate.
+  const shown =
+    cert.data ??
+    (own && own.hidden && !own.revoked
+      ? {
+          name: own.name,
+          course: own.course.title,
+          issuedOn: own.issuedAt.slice(0, 10),
+          competencies: own.competencies,
+        }
+      : null);
   const toggle = useMutation({
     mutationFn: async (hidden: boolean) => {
       if (!own) return;
@@ -60,7 +71,7 @@ function CertificatePage() {
     },
   });
 
-  if (cert.isPending)
+  if (cert.isPending || (!cert.data && session.status === "authenticated" && mine.isPending))
     return (
       <p role="status" className="container-mdl py-16 text-muted-foreground">
         Checking…
@@ -69,7 +80,7 @@ function CertificatePage() {
 
   return (
     <div className="container-mdl max-w-3xl py-10">
-      {cert.data ? (
+      {shown ? (
         <article
           aria-label="Certificate of completion"
           className="rounded-2xl border-4 border-double border-accent bg-card p-8 text-center shadow-card print:border-black print:shadow-none sm:p-12"
@@ -81,20 +92,20 @@ function CertificatePage() {
           <h1 className="mt-6 text-sm font-medium uppercase tracking-wide text-muted-foreground">
             Certificate of completion
           </h1>
-          <p className="mt-6 text-3xl font-bold text-primary sm:text-4xl">{cert.data.name}</p>
+          <p className="mt-6 text-3xl font-bold text-primary sm:text-4xl">{shown.name}</p>
           <p className="mt-6 text-sm">has completed the course</p>
-          <p className="mt-2 text-2xl font-semibold">{cert.data.course}</p>
-          {cert.data.competencies.length > 0 ? (
+          <p className="mt-2 text-2xl font-semibold">{shown.course}</p>
+          {shown.competencies.length > 0 ? (
             <div className="mx-auto mt-6 max-w-md text-left">
               <p className="text-sm font-semibold">Skills shown</p>
               <ul className="mt-1 list-disc pl-5 text-sm text-muted-foreground">
-                {cert.data.competencies.map((c) => (
+                {shown.competencies.map((c) => (
                   <li key={c}>{c}</li>
                 ))}
               </ul>
             </div>
           ) : null}
-          <p className="mt-8 text-sm">Issued on {formatIssued(cert.data.issuedOn)}</p>
+          <p className="mt-8 text-sm">Issued on {formatIssued(shown.issuedOn)}</p>
           <p className="mt-4 break-all text-xs text-muted-foreground">
             Verify at this address with the code <span className="font-mono">{id}</span>
           </p>
@@ -110,7 +121,7 @@ function CertificatePage() {
       )}
 
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3 print:hidden">
-        {cert.data ? (
+        {shown ? (
           <Button variant="outline" onClick={() => window.print()}>
             <Printer className="h-4 w-4" aria-hidden /> Print or save as PDF
           </Button>

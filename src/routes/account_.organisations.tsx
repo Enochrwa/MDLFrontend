@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { PageHero } from "@/components/site/Layout";
 import { Notice } from "@/components/auth/AuthShell";
 import { authHead, failureText } from "@/components/auth/helpers";
-import { leaveOrganisation, myMemberships, setSharing } from "@/lib/delivery";
+import { leaveOrganisation, managedOrganisations, myMemberships, setSharing } from "@/lib/delivery";
 import { useSession } from "@/lib/session";
 
 export const Route = createFileRoute("/account_/organisations")({
@@ -32,6 +32,16 @@ function MyGroupsPage() {
       const r = await myMemberships();
       if (!r.ok) throw new Error(r.reason);
       return r.data.items.filter((m) => m.status === "joined");
+    },
+  });
+  // Only people set up as a manager have a report to open.
+  const managed = useQuery({
+    queryKey: ["managed-organisations"],
+    enabled: session.status === "authenticated",
+    queryFn: async () => {
+      const r = await managedOrganisations();
+      if (!r.ok) throw new Error(r.reason);
+      return r.data.items;
     },
   });
   const change = useMutation({
@@ -119,6 +129,13 @@ function MyGroupsPage() {
             ) : null}
           </section>
         ))}
+        {managed.data?.length ? (
+          <p className="text-sm">
+            <Link to="/organisation" className="font-medium text-primary underline">
+              Open the training report for your organisation
+            </Link>
+          </p>
+        ) : null}
         <p className="text-sm">
           <Link to="/account" className="text-primary hover:underline">
             Back to my account
